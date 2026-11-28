@@ -3,6 +3,7 @@
 Usage: python scripts/load_clickhouse.py practice|final     (safe to re-run: tables are rebuilt)
 """
 import csv, io, re, sys, urllib.request, zipfile
+from pathlib import Path
 from ch import query
 
 BASE = "https://audit-clue.exe.xyz/api"
@@ -43,6 +44,13 @@ assert s["ok"], "debits != credits: ledger load is wrong"
 # Records: every CSV is metadata lines, a blank line, then the table (index.csv has no metadata).
 # All columns are stored as String; cast in queries.
 raw = urllib.request.urlopen(f"{BASE}/{ds}/downloads/records", timeout=300).read()
+# Also unpack to disk: rules.py / links.py / actions.py read the records from data/<ds>/records/.
+# (zipfile.extractall strips absolute paths and '..' components.)
+rec_dir = Path(__file__).resolve().parent.parent / "data" / ds / "records"
+rec_dir.mkdir(parents=True, exist_ok=True)
+with zipfile.ZipFile(io.BytesIO(raw)) as z:
+    z.extractall(rec_dir)
+print(f"records unpacked to {rec_dir}")
 groups = {}  # table name -> (columns, rows)
 with zipfile.ZipFile(io.BytesIO(raw)) as z:
     for name in sorted(n for n in z.namelist() if n.lower().endswith(".csv")):
