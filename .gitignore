@@ -1,0 +1,6 @@
+.env
+teamtoken.txt
+__pycache__/
+data/*/pbc/
+data/*/docs/
+data/*/docs_text/

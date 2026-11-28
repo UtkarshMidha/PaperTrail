@@ -1,0 +1,7 @@
+{
+  "name": "Cyrus C. Halworth",
+  "employee_id": "361099",
+  "transaction_ids": ["GJ-2025-0000884", "GJ-2025-0001231", "GJ-2025-0020750", "GJ-2025-0022277", "GJ-2025-0031469", "GJ-2025-0038363", "GJ-2025-0039831"],
+  "document_ids": ["doc-6a0b7d5e62dea0621972", "doc-fcce7d80372a7af8ad58", "doc-22cbd02efdf02ff91834", "doc-5b2c8ae6e4c9e36365e7", "doc-c7c37152dd49a0a27c6d", "doc-2c8aa7ea9d6595c4627c"],
+  "reasoning": "Cyrus C. Halworth, general ledger accountant, prepared all seven manual wire journals paying 'Jorbrook Architects' (GJ-2025-0000884 and six more, about 74,800 in total). The payee setup record for beneficiary account ACCT-314404213645 shows he keyed the account himself on the first payment and keyed the payee address as 9681 Rowan Avenue; Wexcombe. That is his own home address in his personnel file (p-00326). The company registry extract for Jorbrook Architects gives a different registered address (214 Larch Street; Harlow Bay) and an unrelated owner, so the money was routed to an account and address tied to him, not to the real firm. The journal voucher for GJ-2025-0000884 went through the override route with the approval recorded by Halworth himself, and the change history shows Halworth switching the approval from pending to 'approved as p-00197' (Kofi D. Mercombe), i.e. he recorded the finance manager's approval in his name. Mercombe only appears as the nominal approver; Halworth prepared, keyed the bank details and recorded the approval."
+}
