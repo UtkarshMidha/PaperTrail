@@ -93,24 +93,24 @@ The first four Cortea answers change how we build, so ask them first: the scorin
 
 | Ask | Question | Why it matters | Who asks | Answer |
 | --- | --- | --- | --- | --- |
-| Cortea | How is the score built: weight of correct accusations, wrong accusations and the number of document requests? | Sets how many requests a lead may use before we stop | Nodir |  |
-| Cortea | Is the request leaderboard ranked by total requests or by requests per case found? | Decides whether small cases are worth chasing | Karthi |  |
-| Cortea | What counts as a correct accusation: the person only, or also the amount and the cited documents? | Decides what the Prove step must deliver | Utkarsh |  |
-| Cortea | The brief asks who is not committing fraud. How do we report people we cleared? | Our innocent-suspect story depends on it counting | Nodir |  |
-| Cortea | Can we send accusations more than once, or is the first one final? | Decides whether we accuse early or wait for more proof | Karthi |  |
-| Cortea | Which document formats come back (PDF, image, scan), and are there API rate limits? | Decides how Gemini reads them and how fast we can run | Karthi |  |
-| Cortea | When is the practice solution published? | We validate against it before the main case | Bhuvi |  |
-| Cortea | How long is the track demo, and who judges it? | Sets the length of the track script | Nodir |  |
-| Cortea | In a real audit, how many hours does one round of document requests cost? | Our economics answer to "Who pays?" | Nodir |  |
-| Cortea | Do you already test journal entries or fraud anywhere in your platform? | Decides whether we pitch PaperTrail as a new fraud module or as an investigation layer on top | Nodir |  |
-| Organisers | Is code written before the hackathon allowed? | Decides what we may reuse | Karthi |  |
-| Organisers | How do we enter side challenges: a separate form or a box in the main submission? Can one project enter several? | We aim for Gemini, Aikido, ClickHouse and maybe Vonage | Nodir |  |
-| Organisers | How long is the Final pitch, and can we use our own laptop and phone on stage? | The demo and the 2FA step need them | Nodir |  |
-| Google (Gemini) | Which Gemini model and quota do the event credits cover? Does reading documents in our Prove step count as the live core path? | Gemini side prize, and the Prove step's speed | Nodir |  |
-| ClickHouse | What do the judges look for in "best build"? Is a cloud trial fine? | Decides ClickHouse or DuckDB | Bhuvi |  |
-| Vonage | Which API counts for the 2FA challenge, and do codes reach German phone numbers on trial credits? | The signing step must work live on stage | Karthi |  |
-| Aikido | What do we submit (scan report before and after)? Does a private repo work? | €1,000 cash prize | Karthi |  |
-| Tavily | What are the requirement and the prize? The event page lists neither. | Only matters if the ledger lists real goods | Bhuvi |  |
+| Cortea | How is the score built: weight of correct accusations, wrong accusations and the number of document requests? | Sets how many requests a lead may use before we stop | Nodir | Not published. Track owners said: few metered units with high accuracy first, then token efficiency and model choice, then the pitch. Assume a wrong accusation costs more than a few extra units. |
+| Cortea | Is the request leaderboard ranked by total requests or by requests per case found? | Decides whether small cases are worth chasing | Karthi | Likely total metered_units on the Final (the API says fewer is better). Plan for total, so skip small cases that need many units. |
+| Cortea | What counts as a correct accusation: the person only, or also the amount and the cited documents? | Decides what the Prove step must deliver | Utkarsh | Answered by the API docs: the person is responsible and at least one cited entry is part of what they did. Scheme and amount are not needed. |
+| Cortea | The brief asks who is not committing fraud. How do we report people we cleared? | Our innocent-suspect story depends on it counting | Nodir | No API for it. Probably judged only in the demo, so show the Cleared list there; it doesn't add to the score. |
+| Cortea | Can we send accusations more than once, or is the first one final? | Decides whether we accuse early or wait for more proof | Karthi | Answered by the API docs: resending the same accusation changes nothing. On the Final, GET lists ours and DELETE withdraws one before 14:00; assume a withdrawn wrong one no longer counts. |
+| Cortea | Which document formats come back (PDF, image, scan), and are there API rate limits? | Decides how Gemini reads them and how fast we can run | Karthi | Answered: PDF, image, HTML or CSV (practice: 96% HTML/CSV). 60 requests a minute, 4 at once, at most 100 IDs and 50 documents per request. |
+| Cortea | When is the practice solution published? | We validate against it before the main case | Bhuvi | Never: each practice accusation answers correct true or false at once. That is our validation (5 of 6 found). |
+| Cortea | How long is the track demo, and who judges it? | Sets the length of the track script | Nodir | Unknown. Assume about 3 minutes, judged by the Cortea team; keep the track script at 2:40 with a 90-second cut. |
+| Cortea | In a real audit, how many hours does one round of document requests cost? | Our economics answer to "Who pays?" | Nodir | Unknown. Say "days, not minutes": each request round waits on the client. Don't quote a number. |
+| Cortea | Do you already test journal entries or fraud anywhere in your platform? | Decides whether we pitch PaperTrail as a new fraud module or as an investigation layer on top | Nodir | Probably not: their public site lists no fraud or journal-entry testing. Pitch PaperTrail as a fraud layer on top, and say we couldn't confirm it. |
+| Organisers | Is code written before the hackathon allowed? | Decides what we may reuse | Karthi | Assume no. Say plainly that everything shown was built this weekend. |
+| Organisers | How do we enter side challenges: a separate form or a box in the main submission? Can one project enter several? | We aim for Gemini, Aikido, ClickHouse and maybe Vonage | Nodir | Assume a box in the main submission; tick Gemini (and ClickHouse if it stays). Aikido and Vonage are cut. |
+| Organisers | How long is the Final pitch, and can we use our own laptop and phone on stage? | The demo and the 2FA step need them | Nodir | Assume 3 minutes on our own laptop. No phone needed now that 2FA is cut. |
+| Google (Gemini) | Which Gemini model and quota do the event credits cover? Does reading documents in our Prove step count as the live core path? | Gemini side prize, and the Prove step's speed | Nodir | Unknown; plan on Flash-Lite and Pro. Gemini reads PDFs and writes the reasoning, which counts as the live path. |
+| ClickHouse | What do the judges look for in "best build"? Is a cloud trial fine? | Decides ClickHouse or DuckDB | Bhuvi | Not asked. The repo has load_clickhouse.py, so decide with Bhuvi whether to enter; DuckDB works as fallback. |
+| Vonage | Which API counts for the 2FA challenge, and do codes reach German phone numbers on trial credits? | The signing step must work live on stage | Karthi | Not needed: Vonage 2FA is cut. |
+| Aikido | What do we submit (scan report before and after)? Does a private repo work? | €1,000 cash prize | Karthi | Not needed: Aikido is cut; Cortea doesn't judge security. |
+| Tavily | What are the requirement and the prize? The event page lists neither. | Only matters if the ledger lists real goods | Bhuvi | Not needed: Tavily is cut; the ledger lists no market-priced goods we check. |
 
 ## Cortea track pitch and live demo (2:40)
 
@@ -271,4 +271,4 @@ The facts in the scripts come from these pages, checked on 28 Nov 2026. The lega
 
 ---
 
-Saved from the live doc https://claude.ai/artifact/Rc29jdq8vyTx4EwDXVtwRw (rev 25, Sat 28 Nov 2026). The doc is the working copy; edit there.
+Saved from the live doc https://claude.ai/artifact/Rc29jdq8vyTx4EwDXVtwRw (rev 43, Sat 28 Nov 2026). The doc is the working copy; edit there.
