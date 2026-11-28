@@ -63,3 +63,15 @@ Note: the repo has `load_clickhouse.py`; the pitch doc lists ClickHouse as cut. 
 | Creativity | Original approach, pitch and story | Strong. Free records first, tracing past the clerk to the beneficiary, RED/AMBER/GREEN evidence bar, and a story built on our own wrong accusation. |
 
 Risks to name: no live UI yet; 5-of-5 precision was measured on the data used to build the rules.
+
+## Side challenges: candidates
+
+| Side challenge | Prize | Fit | Effort | Verdict |
+| --- | --- | --- | --- | --- |
+| Gemini (Google) | Cloud credits: $3,000 / $1,000 / $500 per member (top 3) | Flash-Lite reads PDFs/images; Pro writes the accusation reasoning from a short evidence summary. Real part of the live path. | Low | Enter. Best fit. |
+| ClickHouse | $1,000 credits + €500 gift card | Repo has `load_clickhouse.py` and `ch.py`; rules run as SQL over the ~1M-line Final ledger. | Low–medium (Bhuvi decides) | Enter if ClickHouse is the engine on the Final run. |
+| Aikido | €1,000 cash | Scan the repo, show before/after. Security isn't judged by Cortea. | Low | Only if an hour is spare Sunday morning. |
+| Vonage (2FA) | Speaking slot + $100 credits | Second factor before sending an accusation; adds stage risk. | Medium | Skip; confirm click is enough. |
+| Tavily | Not listed | Price checks need real market goods; practice has none we check. | Medium | Skip. |
+
+Priority: make Gemini visible in the demo; settle ClickHouse vs DuckDB tonight; Aikido only if Sunday morning is free. Assumes side challenges are a checkbox in the main submission and one project can enter several (unconfirmed).
