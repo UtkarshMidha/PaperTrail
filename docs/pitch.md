@@ -269,6 +269,29 @@ The facts in the scripts come from these pages, checked on 28 Nov 2026. The lega
 - [§ 130 OWiG](https://www.gesetze-im-internet.de/owig_1968/__130.html): fines for failing to supervise
 - [National Law Review: AI Omnibus in force](https://natlawreview.com/article/eu-digital-omnibus-ai-enters-force): high-risk rules for employment AI from 2 Dec 2027
 
+## Pitch deck (9 slides)
+
+Deck: https://claude.ai/artifact/53rConv8uiFuExEJq6pd1b
+
+1. Cover: "No accusation without a document that ties the person to the money."
+2. Hook: the wrong accusation (€485,000 in self-approved wires, nine documents, wrong).
+3. Problem: ~5% of revenue lost to fraud; ~12 months to detect; 90% of practice red flags sit on 5 finance staff.
+4. The rule: the evidence bar.
+5. How it works: "Read the free records first. Request only the documents that settle a case." Screen → Rank → Prove → Sign.
+6. Results: 5 accusations, 5 correct, 5 of 6 culprits found.
+7. With and without PaperTrail, including estimated cost:
+
+| | Requested entries | Time | Cost |
+| --- | --- | --- | --- |
+| Normal auditor | 795 | ≈ 200 hours | ≈ €30,000 |
+| PaperTrail | ~12 | ≈ 3 hours | ≈ €450 |
+| PaperTrail, also clearing look-alikes | ~70 | ≈ 17 hours | ≈ €2,600 |
+
+Cost assumes 15 minutes of client and auditor time per requested entry at €150 an hour (our assumption, not a sourced figure). The ratio (~65× fewer entries) holds at any rate.
+
+8. Why it matters for Cortea: fewer requests, no unsupported accusations, auditor decides, cheap at scale.
+9. Close: "Suspicion isn't proof." Final numbers [A], [U], [T] to fill on Sunday.
+
 ---
 
 Saved from the live doc https://claude.ai/artifact/Rc29jdq8vyTx4EwDXVtwRw (rev 43, Sat 28 Nov 2026). The doc is the working copy; edit there.
