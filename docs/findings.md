@@ -52,3 +52,14 @@ RED = enough to accuse (always a personal link to the money), AMBER = lead, GREE
 4. Cheap at scale: plain code over structured documents, no model tokens.
 
 Note: the repo has `load_clickhouse.py`; the pitch doc lists ClickHouse as cut. Confirm with the team.
+
+## Against the judging criteria
+
+| Criterion | What counts | How PaperTrail meets it |
+| --- | --- | --- |
+| Detection and evidence | Responsible people found, case seriousness, evidence holds up; innocent accusations cost points | Mostly met. Practice: 5 of 6 found, 5 of 5 accusations correct, 60 of 60 cited entries counted. Every accusation rests on a document tying the person to the money. Gaps: one culprit missed; seriousness (€ amount) not scored yet; 2 earlier pattern-only accusations on record. |
+| Efficiency (top priority) | Few metered units with high accuracy, token efficiency, model choice | Strong. ~12 units for 5 correct cases (~2.4 per correct) vs ~795 for a normal auditor. 96% of documents (HTML/CSV) read by code with no tokens; Gemini only for PDFs and reasoning. Caveat: 1,982 practice units were spent building the rules; the Final run must be clean and logged. |
+| Tool and demo | Working tool an auditor could use to investigate and check sources, shown live | Partly met. Rule engine and API client work; mockup and demo plan show conclusion → source. Missing: a working UI (Streamlit) wired to the engine. |
+| Creativity | Original approach, pitch and story | Strong. Free records first, tracing past the clerk to the beneficiary, RED/AMBER/GREEN evidence bar, and a story built on our own wrong accusation. |
+
+Risks to name: no live UI yet; 5-of-5 precision was measured on the data used to build the rules.
