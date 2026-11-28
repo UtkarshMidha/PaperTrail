@@ -140,5 +140,11 @@ if __name__ == "__main__":
     else:
         if args[:1] == ["--file"]:
             args = Path(args[1]).read_text().split()
+        elif args[:1] == ["--plan"]:  # --plan N: every entry of data/<ds>/plan.csv (screens.py) with priority <= N
+            import csv
+            plan = list(csv.DictReader((ROOT / "data" / ds / "plan.csv").open(encoding="utf-8")))
+            n = int(args[1])
+            args = [r["entry"] for r in plan if int(r["priority"]) <= n]
+            print(f"plan priority <= {n}: {len(args)} entries")
         fetch(ds, args)
         index(ds)

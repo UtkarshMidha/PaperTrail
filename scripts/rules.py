@@ -60,7 +60,8 @@ docs, entry_docs = {}, defaultdict(dict)
 for p in (D / "pbc").glob("*.json"):
     j = json.loads(p.read_text())
     for d in j["documents"]:
-        f = D / "docs_text" / f"{d['document_id']}.txt"
+        f = D / "ocr" / f"{d['document_id']}.txt"  # OCR/vision text (e.g. Gemini) of a scanned receipt wins over the placeholder
+        f = f if f.exists() else D / "docs_text" / f"{d['document_id']}.txt"
         if f.exists():
             docs[d["document_id"]] = (d["filename"], f.read_text(encoding="utf-8"))
             entry_docs[j["entry"]][d["filename"]] = d["document_id"]
@@ -377,6 +378,10 @@ by_person = defaultdict(list)
 for f in findings:
     by_person[f[0]].append(f)
 ranked = sorted(by_person.items(), key=lambda kv: (min(order[x[1]] for x in kv[1]), -sum(x[1] == "RED" for x in kv[1])))
+# machine-readable verdicts for a harness / UI: person -> findings with the documents that support each
+(D / "findings.json").write_text(json.dumps([{"person": p, "title": by_name.get(p, {}).get("Title", "not an employee"),
+    "findings": [{"level": lvl, "rule": rule, "entry": ref, "fact": text, "documents": ds_} for _, lvl, rule, ref, text, ds_ in fs]}
+    for p, fs in ranked], indent=1), encoding="utf-8")
 for person, fs in ranked:
     if ONLY_PERSON and person != ONLY_PERSON:
         continue

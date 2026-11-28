@@ -4,3 +4,7 @@ __pycache__/
 data/*/pbc/
 data/*/docs/
 data/*/docs_text/
+data/final/ledger.csv.gz
+data/final/records.zip
+data/*/ocr/
+data/*/findings.json

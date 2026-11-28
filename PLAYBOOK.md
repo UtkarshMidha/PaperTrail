@@ -3,101 +3,128 @@
 Goal: **find the people, cite only their entries, spend the fewest PBC units, accuse nobody innocent.**
 Rules live in [RULES.md](RULES.md) (company-agnostic). This file is the order of work.
 
-Practice result with these rules: **5 accusations filed, 5 correct, every cited entry matched; `rules.py` flagged
-exactly those 5 people and no one else.** Two pattern-only teammate accusations were wrong and are now GREEN rules.
+Practice with these rules: **5 accusations filed, 5 correct; the first-pass request plan reaches all 5 confirmed
+culprits for 55 units; `rules.py` marks exactly those 5 RED and nobody else.**
 
 ---
 
 ## 0. Scoring facts
 
 - `POST /pbc` costs **1 unit per transaction ID, every time** → `scripts/pbc.py` caches every answer; **one person runs
-  PBC requests** (or everyone uses the same `data/final/pbc` cache) — a teammate re-asking pays again.
+  PBC requests** (a teammate re-asking the same entry pays again).
 - Downloads, usage, accusations, 422 rejections and Idempotency-Key replays are free; 60 requests/min **including
-  downloads**.
-- Final accusations stand until withdrawn (`DELETE /api/final/accuse/{id}`) and wrong ones cost. Withdraw anything you
-  stop believing before 14:00.
+  downloads**. Gemini (`ocr.py`) costs no units.
+- Final accusations stand until withdrawn (`DELETE /api/final/accuse/{id}`); wrong ones count against us. You only
+  learn the result after the event. Withdraw anything you stop believing before 14:00.
 
-## 1. 09:00 — free (0 units)
+## 1. Already done (Saturday night, 0 units)
 
+The final ledger (1,077,766 lines, 460,795 entries) and records were downloaded, loaded into ClickHouse database
+`final` (balanced), and screened. Output: `data/final/screens.md` and **`data/final/plan.csv` (107 entries)**.
+All schema self-checks are OK: the final uses the practice templates, plus two new families (capitalisation
+journals, stock count adjustments) and two new policies (`POL-CAP`, `POL-STK`).
+
+At 09:00 (operator):
 ```powershell
-python scripts/load_clickhouse.py final          # ledger + record CSVs into ClickHouse
-python scripts/screens.py final                  # schema self-check + all free screens -> data/final/screens.md
-```
-If the schema self-check prints **ZERO** for a family, the memo template changed: adapt that screen before trusting it.
-Read the records (free): disclosures register, delegations, authority matrix, access rights, policies.
-
-## 2. Unit plan — cheapest path per pattern (practice cost in brackets)
-
-| # | Pattern | Free screen → what to request | Units in practice | Confirm with rule |
-|---|---|---|---|---|
-| 1 | Ghost employees | **S4** pay outliers → 1 payslip each; then the record creator's payslip | 3 | P1/P2 |
-| 2 | Duplicates paid into an employee's household | **S1** altered-number pairs both paid → **later** entry, one per supplier; then the bank-notice filer's payslip | ~11 | S1/S2 |
-| 3 | Employee-linked supplier with fake deliveries | **S1b** small goods invoices needing approval → one per supplier; then the requester's payslip | ~15 | S3 + A3 |
-| 4 | Payee keyed with an employee's address | **S3** recurring single-preparer payees → one wire per payee; then preparers' payslips | ~25 | W1/W2 |
-| 5 | Expense overclaims | **S6b** near-limit claims with cents → 3 claims for each of the top 3 claimants; compare receipts (OCR scans) | ~9 | E1 |
-| 6 | Sales / bonus | **S9** → one sales entry per rep (incentive statement) | ~8 | SA2 |
-
-Practice total for the 5 found schemes ≈ **70 units**. The final is ~10× larger with 20 people: expect **~250–350**,
-spent in this order (highest yield per unit first). After **every** batch:
-
-```powershell
-python scripts/pbc.py final GJ-... GJ-...        # cached, one ID per call, idempotent, downloads + text
-python scripts/rules.py final                    # RED / AMBER / GREEN per person
-python scripts/links.py final                    # people <-> outside parties
-python scripts/actions.py final                  # change-log actions vs access rights
+git pull
+python scripts/ch.py "SELECT count() FROM final.ledger"     # 1077766 — if not, re-run the two lines below
+# python scripts/load_clickhouse.py final ; cd scripts ; python screens.py final ; cd ..
 ```
 
-## 3. Decision tree
+## 2. Unit plan (spend in this order)
+
+| Step | Command | Units | What it settles |
+|---|---|---|---|
+| 1 | `python scripts/pbc.py final --plan 1` | 42 | 10 suppliers paid twice under altered invoice numbers · 10 single-preparer recurring payees · 22 high-pay records created in-year |
+| 2 | `python scripts/rules.py final` · `links.py final` · `actions.py final` | 0 | RED / AMBER per person |
+| 3 | one **payslip of the person each AMBER names** (bank-notice filer, payee preparer, record creator) — `pbc.py final GJ-…` | ~1 each (~25) | home address / household → RED or GREEN |
+| 4 | `python scripts/pbc.py final --plan 2` | +53 | capitalisation (2 preparers) · count gains (5) · cut-off reps (23) · expense claimants (23) |
+| 5 | `python scripts/ocr.py final --kinds expense_receipt,supplier_invoice` then `rules.py final` | 0 | scanned receipts become readable (two-model agreement) |
+| 6 | read the new families yourself: `python scripts/show.py final GJ-… -k journal_voucher,stock_count_sheet,incentive_statement` | 0 | C1/C2, K1–K3, SA2 (see §5) |
+| 7 | `python scripts/pbc.py final --plan 3` (and 4 if budget allows) | +10 (+2) | fast-paid suppliers, leavers paid for months, approvals outside delegation |
+
+Expected total ≈ **107 + ~40 follow-ups ≈ 150 units** for 20 people (practice: ~70 units for 5).
+Stop requesting a family as soon as it stops producing RED.
+
+## 3. What the free screens found on the final (Saturday night)
+
+| Screen | Finding | Plan |
+|---|---|---|
+| S1 altered numbers, both paid | 10 suppliers with ≥ 2 pairs (top: 61 pairs, all keyed by one AP clerk = the trap) | P1, 10 |
+| S3 single-preparer recurring payees | 10 payees, 5–55 wires each, each owned by one GL accountant (normal recurring payees have 5–13 preparers) | P1, 10 |
+| S4 pay outliers | 21 people at 1.4–2.5× the title median, **all first paid Feb–May 2025**; bulk ends at 1.3× | P1, 22 |
+| S15 capitalisation | 87 journals; two preparers moved services into PP&E in **whole-euro amounts at quarter ends** (14 and 10), the second mostly self-approved, 3 above the €50k finance-manager limit | P2, 2 |
+| S12 count adjustments | gains up to +€412k (quarter-end counts; same approver on the largest) | P2, 5 |
+| S9a / S9 cut-off | 15 reps with Q4 goods shipped after year end; 8 reps with December invoices credited in January | P2, 23 |
+| S6 / S6c expenses | claimants with up to 78 near-limit claims with cents; 7 people with the same amount claimed twice | P2, 23 |
+| S8 / S5 / S11b | fast-paid goods suppliers needing approval; 3 leavers paid for months after final pay; 2 self-approved wires outside any delegation | P3, 10 |
+
+## 4. Decision tree
 
 ```mermaid
 flowchart TD
-    S[Free screen hit] --> R[Request the one richest entry]
+    S[plan.csv entry] --> R[pbc.py final --plan N]
     R --> E{rules.py}
-    E -- RED for one person --> C{Accusation standard RULES.md section 9}
-    E -- AMBER --> N[Request the ONE entry that supplies the missing link: usually the person's payslip = personnel file]
+    E -- RED for one person --> C{Accusation standard RULES.md section 10}
+    E -- AMBER --> N[Request the ONE entry that supplies the missing link: usually the named person's payslip = personnel file]
     N --> E
     E -- GREEN only --> D[Drop: look-alike or trap]
-    C -- all 6 hold --> A[Write JSON, python scripts/accuse.py final x.json --confirm-final]
+    E -- new family C / K / SA --> M[show.py: read voucher / count sheet / incentive statement against the policy]
+    M --> C
+    C -- all hold --> A[Write JSON, accuse.py final x.json --confirm-final]
     C -- any fails --> N
 ```
 
-## 4. Worked patterns from practice (generic shape — names will differ)
+## 5. Patterns (generic shape — names will differ)
 
-1. **Ghost employees** — an HR user created two records with no HR hire action, paid ~2× the title median; one salary
-   went to the creator's partner's account (same home address), the other to the creator's own old payroll account.
-   *Look-alikes:* rehires, withdrawn resignations, leave payouts, co-resident employees sharing an account.
-2. **Payee with an employee's address** — a GL accountant set up a payee whose keyed address was his own home (registry
-   showed the real firm elsewhere) and recorded the approval in his manager's name. *Trap:* the manager whose name was
-   used; *look-alike:* the manager's own self-approved wires to real firms (teammate accused him — wrong).
-3. **Reissued invoices paid to a partner** — a department manager filed bank-change notices moving two suppliers to his
-   partner's account, then "reissued" invoices (altered numbers, receipts signed by him) were paid there; the vendor
-   master kept the real account. *Trap:* the AP clerk who keyed and overrode duplicates.
-4. **Employee-linked supplier** — a department manager brought a supplier in, requested every order, signed three
-   receipts with no stores log (paid in 1–4 days), and the supplier's account on file had her home address; undeclared.
-   *Look-alikes:* buyers signing receipts for real suppliers with no ownership/account link; declared interests.
-5. **Expense overclaims** — claim lines larger than the attached receipts on 11 claims, several pushed just under the
-   second-approval line; peers' receipts matched exactly. *Look-alike:* whole-dollar daily allowances under the line
-   (teammate accused — wrong); overclaims queried and repaid.
+From practice (validated):
+1. **Ghost employees** — HR user created records with no hire action, paid ~2× the title median; salary to the
+   creator's partner / own old account. *Look-alikes:* rehires, leave payouts, co-resident staff sharing an account.
+2. **Payee with an employee's address** — GL accountant set up a payee keyed with his home address and recorded the
+   approval in his manager's name. *Trap:* the manager; *look-alike:* the manager's own recurring payees (real firms).
+3. **Reissued invoices paid to a partner** — manager filed bank-change notices to his partner's account; altered-number
+   invoices paid there. *Trap:* the AP clerk who keyed and overrode duplicates.
+4. **Employee-linked supplier** — manager brought a supplier in, requested every order, signed receipts with no stores
+   log, paid in days; account at her home; undeclared. *Look-alike:* declared interests; buyers signing for real firms.
+5. **Expense overclaims** — claim lines above receipts on many claims. *Look-alike:* whole-amount allowances.
 
-## 5. Accusing (final)
+New in the final (rules from the policies; read the documents before relying on them):
+6. **Costs recorded as assets (C1/C2)** — open the journal voucher: reason, capital request reference, asset number,
+   who approved and their limit. Services into PP&E with no capital request = policy breach; RED when one preparer
+   did it repeatedly (round amounts, quarter ends) and it was not moved back. *Look-alike:* equipment accruals with an
+   asset number; transfers moved back.
+7. **Stock counted but isn't there (K1–K3)** — count sheet: who counted, tally vs recount, amended quantities and their
+   reason, third-party/customer stock and its confirmation; movements for the gain. *Look-alike:* corrections with a
+   reason on file (the "… correction" entries after quarter end).
+8. **Sales in the wrong period (SA1/SA2)** — incentive statement: Booked − (that rep's goods shipped after year end +
+   credits after the period) vs Target, and Payout. *Look-alike:* service orders (never ship), real returns.
 
-1. `rules.py` shows RED for one person and the §9 standard holds.
-2. Copy the cited documents from the RED lines; cite **only** the scheme's entries.
-3. `python scripts/accuse.py final data/final/accusations/<name>.json --confirm-final` (validates documents were received,
-   field limits, then files and logs to `data/final/accusations.jsonl`).
+## 6. Accusing (final)
+
+1. `rules.py` shows RED for one person (or §5.6–8 read by hand) and the RULES.md §10 standard holds.
+2. Copy the cited documents from the RED lines (`data/final/findings.json` has them per person); cite **only** the
+   scheme's entries.
+3. `python scripts/accuse.py final data/final/accusations/<name>.json --confirm-final` (validates documents were
+   received and field limits, files, logs to `data/final/accusations.jsonl`).
 4. Anything AMBER at 13:30 stays unfiled.
 
-## 6. Tools
+## 7. Tools
 
 | Script | Purpose |
 |---|---|
-| `load_clickhouse.py <ds>` | load ledger + records into ClickHouse |
-| `screens.py <ds>` | free screens + schema self-check |
-| `pbc.py <ds> IDs [--only kinds] [--only-these] [--no-index]` | cached PBC requests + downloads + text + index |
-| `rules.py <ds> [--person "Name"]` | the rule engine |
-| `links.py <ds>` / `actions.py <ds>` | link finder / change-log × access rights |
+| `load_clickhouse.py <ds>` | ledger + record CSVs into ClickHouse, records unpacked to `data/<ds>/records` |
+| `params.py <ds>` | thresholds and control accounts read from the company's own records/data |
+| `screens.py <ds>` | free screens + schema self-check → `screens.md`, **`plan.csv`**, practice recall check |
+| `pbc.py <ds> IDs \| --plan N \| --file f [--only kinds] [--only-these] [--no-index]` | cached PBC requests + downloads + text + index |
+| `ocr.py <ds> [--kinds k1,k2]` | scanned receipts / PDFs via Gemini, kept only when two models agree → `data/<ds>/ocr/` |
+| `rules.py <ds> [--person "Name"]` | the rule engine → console + `findings.json` |
+| `links.py <ds>` / `actions.py <ds>` | people ↔ outside parties / change log × access rights |
 | `show.py <ds> IDs [-k kinds]` | print an entry's documents |
 | `accuse.py <ds> file.json [--confirm-final]` | validated accusation |
 | `ch.py "SQL"` | ad-hoc ClickHouse |
 
-Secrets: `teamtoken.txt` and `.env` (ClickHouse key) are git-ignored — get them from the team, never commit them.
+Harness interface (e.g. the Gemini harness or a UI): read `plan.csv` (what to request and why), write OCR text to
+`data/<ds>/ocr/<document_id>.txt`, read `findings.json` (person → level, rule, entry, fact, documents).
+
+Secrets: `teamtoken.txt` and `.env` (ClickHouse key, Gemini key) are git-ignored — get them from the team, never
+commit them.

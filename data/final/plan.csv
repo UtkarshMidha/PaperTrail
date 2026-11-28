@@ -1,0 +1,108 @@
+priority,screen,rules,subject,entry,check
+1,S1,S1 S2 A5,Haviton Actuators LLC,GJ-2025-0392493,"payment_instruction account vs vendor_master; vendor_change_history: who filed the bank notice, holder of the new account -> then the filer's payslip"
+1,S1,S1 S2 A5,Merrwood Radiation Electronics LLC,GJ-2025-0205774,"payment_instruction account vs vendor_master; vendor_change_history: who filed the bank notice, holder of the new account -> then the filer's payslip"
+1,S1,S1 S2 A5,Lumland Power Systems Inc,GJ-2025-0287517,"payment_instruction account vs vendor_master; vendor_change_history: who filed the bank notice, holder of the new account -> then the filer's payslip"
+1,S1,S1 S2 A5,Merrbrook Power Systems Co,GJ-2025-0351839,"payment_instruction account vs vendor_master; vendor_change_history: who filed the bank notice, holder of the new account -> then the filer's payslip"
+1,S1,S1 S2 A5,Quixfield Castings Co,GJ-2025-0336152,"payment_instruction account vs vendor_master; vendor_change_history: who filed the bank notice, holder of the new account -> then the filer's payslip"
+1,S1,S1 S2 A5,Galstone Castings Corp,GJ-2025-0289726,"payment_instruction account vs vendor_master; vendor_change_history: who filed the bank notice, holder of the new account -> then the filer's payslip"
+1,S1,S1 S2 A5,Holstone Thermal Materials Corp,GJ-2025-0298282,"payment_instruction account vs vendor_master; vendor_change_history: who filed the bank notice, holder of the new account -> then the filer's payslip"
+1,S1,S1 S2 A5,Quormont Radiation Electronics Co,GJ-2025-0081963,"payment_instruction account vs vendor_master; vendor_change_history: who filed the bank notice, holder of the new account -> then the filer's payslip"
+1,S1,S1 S2 A5,Ostway Bearings Inc,GJ-2025-0232449,"payment_instruction account vs vendor_master; vendor_change_history: who filed the bank notice, holder of the new account -> then the filer's payslip"
+1,S1,S1 S2 A5,Dorley Legal Services Co,GJ-2025-0145951,"payment_instruction account vs vendor_master; vendor_change_history: who filed the bank notice, holder of the new account -> then the filer's payslip"
+1,S3,W1 W2 W4,Braxpoint Counsel,GJ-2025-0012026,payee_setup: address as keyed + entered by; registry_extract: real address/owners; journal_voucher: approval recorded by -> then the preparer's payslip
+1,S3,W1 W2 W4,Camvard Research,GJ-2025-0008188,payee_setup: address as keyed + entered by; registry_extract: real address/owners; journal_voucher: approval recorded by -> then the preparer's payslip
+1,S3,W1 W2 W4,Jormere Ventures,GJ-2025-0013224,payee_setup: address as keyed + entered by; registry_extract: real address/owners; journal_voucher: approval recorded by -> then the preparer's payslip
+1,S3,W1 W2 W4,Northmont Associates,GJ-2025-0012327,payee_setup: address as keyed + entered by; registry_extract: real address/owners; journal_voucher: approval recorded by -> then the preparer's payslip
+1,S3,W1 W2 W4,Wexbar Advisors,GJ-2025-0016789,payee_setup: address as keyed + entered by; registry_extract: real address/owners; journal_voucher: approval recorded by -> then the preparer's payslip
+1,S3,W1 W2 W4,Ravwick Valuers,GJ-2025-0009584,payee_setup: address as keyed + entered by; registry_extract: real address/owners; journal_voucher: approval recorded by -> then the preparer's payslip
+1,S3,W1 W2 W4,Galiton Ventures,GJ-2025-0008996,payee_setup: address as keyed + entered by; registry_extract: real address/owners; journal_voucher: approval recorded by -> then the preparer's payslip
+1,S3,W1 W2 W4,Holgate Engineering Society,GJ-2025-0083931,payee_setup: address as keyed + entered by; registry_extract: real address/owners; journal_voucher: approval recorded by -> then the preparer's payslip
+1,S3,W1 W2 W4,Yarland Laboratories,GJ-2025-0066382,payee_setup: address as keyed + entered by; registry_extract: real address/owners; journal_voucher: approval recorded by -> then the preparer's payslip
+1,S3,W1 W2 W4,Nevford Holdings,GJ-2025-0051755,payee_setup: address as keyed + entered by; registry_extract: real address/owners; journal_voucher: approval recorded by -> then the preparer's payslip
+1,S4,P1 P2 P3 P4,Anya M. Caldton,GJ-2025-0054593,"personnel_file: record created by, HR hire action?, household; account_holder of the paid account; timesheet hours -> then the creator's payslip"
+1,S4,P1 P2 P3 P4,Grace P. Hartwood,GJ-2025-0123976,"personnel_file: record created by, HR hire action?, household; account_holder of the paid account; timesheet hours -> then the creator's payslip"
+1,S4,P1 P2 P3 P4,Alex V. Fairmore,GJ-2025-0123423,"personnel_file: record created by, HR hire action?, household; account_holder of the paid account; timesheet hours -> then the creator's payslip"
+1,S4,P1 P2 P3 P4,Hugo B. Ashford,GJ-2025-0087064,"personnel_file: record created by, HR hire action?, household; account_holder of the paid account; timesheet hours -> then the creator's payslip"
+1,S4,P1 P2 P3 P4,Hannah D. Northman,GJ-2025-0123305,"personnel_file: record created by, HR hire action?, household; account_holder of the paid account; timesheet hours -> then the creator's payslip"
+1,S4,P1 P2 P3 P4,Victor W. Kesridge,GJ-2025-0124179,"personnel_file: record created by, HR hire action?, household; account_holder of the paid account; timesheet hours -> then the creator's payslip"
+1,S4,P1 P2 P3 P4,Wei H. Whitmore,GJ-2025-0124849,"personnel_file: record created by, HR hire action?, household; account_holder of the paid account; timesheet hours -> then the creator's payslip"
+1,S4,P1 P2 P3 P4,Quinn L. Fenwick,GJ-2025-0055361,"personnel_file: record created by, HR hire action?, household; account_holder of the paid account; timesheet hours -> then the creator's payslip"
+1,S4,P1 P2 P3 P4,Ines C. Carrford,GJ-2025-0087601,"personnel_file: record created by, HR hire action?, household; account_holder of the paid account; timesheet hours -> then the creator's payslip"
+1,S4,P1 P2 P3 P4,Grace B. Garridge,GJ-2025-0125118,"personnel_file: record created by, HR hire action?, household; account_holder of the paid account; timesheet hours -> then the creator's payslip"
+1,S4,P1 P2 P3 P4,Robin C. Garmore,GJ-2025-0055987,"personnel_file: record created by, HR hire action?, household; account_holder of the paid account; timesheet hours -> then the creator's payslip"
+1,S4,P1 P2 P3 P4,Zara L. Elmbrook,GJ-2025-0123649,"personnel_file: record created by, HR hire action?, household; account_holder of the paid account; timesheet hours -> then the creator's payslip"
+1,S4,P1 P2 P3 P4,Bianca T. Bradman,GJ-2025-0124057,"personnel_file: record created by, HR hire action?, household; account_holder of the paid account; timesheet hours -> then the creator's payslip"
+1,S4,P1 P2 P3 P4,Mateo Y. Oakby,GJ-2025-0160550,"personnel_file: record created by, HR hire action?, household; account_holder of the paid account; timesheet hours -> then the creator's payslip"
+1,S4,P1 P2 P3 P4,Priya Y. Stanton,GJ-2025-0160895,"personnel_file: record created by, HR hire action?, household; account_holder of the paid account; timesheet hours -> then the creator's payslip"
+1,S4,P1 P2 P3 P4,Priya H. Ashmore,GJ-2025-0161340,"personnel_file: record created by, HR hire action?, household; account_holder of the paid account; timesheet hours -> then the creator's payslip"
+1,S4,P1 P2 P3 P4,Nadia A. Aldson,GJ-2025-0124248,"personnel_file: record created by, HR hire action?, household; account_holder of the paid account; timesheet hours -> then the creator's payslip"
+1,S4,P1 P2 P3 P4,Tariq A. Aldley,GJ-2025-0086529,"personnel_file: record created by, HR hire action?, household; account_holder of the paid account; timesheet hours -> then the creator's payslip"
+1,S4,P1 P2 P3 P4,Victor V. Ashford,GJ-2025-0161545,"personnel_file: record created by, HR hire action?, household; account_holder of the paid account; timesheet hours -> then the creator's payslip"
+1,S4,P1 P2 P3 P4,Idris Y. Northton,GJ-2025-0161040,"personnel_file: record created by, HR hire action?, household; account_holder of the paid account; timesheet hours -> then the creator's payslip"
+1,S4,P1 P2 P3 P4,Tara H. Fenridge,GJ-2025-0160336,"personnel_file: record created by, HR hire action?, household; account_holder of the paid account; timesheet hours -> then the creator's payslip"
+1,S4,P1 P2 P3 P4,Avery B. Halcombe,GJ-2025-0055745,"personnel_file: record created by, HR hire action?, household; account_holder of the paid account; timesheet hours -> then the creator's payslip"
+2,S6,E2,Dev B. Dunson,GJ-2025-0268155,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
+2,S6,E2,Dev B. Dunson,GJ-2025-0288684,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
+2,S6,E2,Amara M. Ashby,GJ-2025-0374049,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
+2,S6,E2,Amara M. Ashby,GJ-2025-0029747,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
+2,S6,E2,Nico J. Ashfield,GJ-2025-0203480,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
+2,S6,E2,Nico J. Ashfield,GJ-2025-0313539,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
+2,S6,E2,Quinn F. Halbrook,GJ-2025-0237993,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
+2,S6,E2,Quinn F. Halbrook,GJ-2025-0078942,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
+2,S6,E2,Chloe F. Stockwell,GJ-2025-0028072,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
+2,S6,E2,Chloe F. Stockwell,GJ-2025-0121729,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
+2,S6,E2,Bianca P. Fenmore,GJ-2025-0294039,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
+2,S6,E2,Bianca P. Fenmore,GJ-2025-0061444,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
+2,S6c,E6,Amara M. Ashby,GJ-2025-0267539,same receipt number / merchant / date on both claims
+2,S6c,E6,Amara M. Ashby,GJ-2025-0304643,same receipt number / merchant / date on both claims
+2,S6c,E6,Amara M. Ashby,GJ-2025-0119579,same receipt number / merchant / date on both claims
+2,S6c,E6,Dev B. Dunson,GJ-2025-0089037,same receipt number / merchant / date on both claims
+2,S6c,E6,Dev B. Dunson,GJ-2025-0174775,same receipt number / merchant / date on both claims
+2,S6c,E6,Sofia M. Thornton,GJ-2025-0107533,same receipt number / merchant / date on both claims
+2,S6c,E6,Sofia M. Thornton,GJ-2025-0194473,same receipt number / merchant / date on both claims
+2,S6c,E6,Alex R. Stockby,GJ-2025-0044180,same receipt number / merchant / date on both claims
+2,S6c,E6,Alex R. Stockby,GJ-2025-0363829,same receipt number / merchant / date on both claims
+2,S6c,E6,Anya J. Carrwell,GJ-2025-0134947,same receipt number / merchant / date on both claims
+2,S6c,E6,Anya J. Carrwell,GJ-2025-0110299,same receipt number / merchant / date on both claims
+2,S9,SA1 SA2,Chloe A. Marlstead,GJ-2025-0423372,"dispatch shipped after year end / release overridden; contract; incentive statement: target vs booked, payout"
+2,S9,SA1 SA2,Sofia M. Thornton,GJ-2025-0413264,"dispatch shipped after year end / release overridden; contract; incentive statement: target vs booked, payout"
+2,S9,SA1 SA2,Dana R. Northwood,GJ-2025-0396903,"dispatch shipped after year end / release overridden; contract; incentive statement: target vs booked, payout"
+2,S9,SA1 SA2,Callum N. Drayson,GJ-2025-0414173,"dispatch shipped after year end / release overridden; contract; incentive statement: target vs booked, payout"
+2,S9,SA1 SA2,Dev R. Dunfield,GJ-2025-0418341,"dispatch shipped after year end / release overridden; contract; incentive statement: target vs booked, payout"
+2,S9,SA1 SA2,Elena C. Caldbrook,GJ-2025-0417479,"dispatch shipped after year end / release overridden; contract; incentive statement: target vs booked, payout"
+2,S9,SA1 SA2,Tomas L. Fairstead,GJ-2025-0416318,"dispatch shipped after year end / release overridden; contract; incentive statement: target vs booked, payout"
+2,S9,SA1 SA2,Tariq L. Cromson,GJ-2025-0417653,"dispatch shipped after year end / release overridden; contract; incentive statement: target vs booked, payout"
+2,S9a,SA1 SA2,Rafael N. Thornfield,GJ-2025-0415013,incentive_statement: Booked - (this rep's shipped-after amounts + credited after period) < Target while Payout > 0 => SA2; contract advance billing valid?
+2,S9a,SA1 SA2,Kofi R. Winwell,GJ-2025-0324915,incentive_statement: Booked - (this rep's shipped-after amounts + credited after period) < Target while Payout > 0 => SA2; contract advance billing valid?
+2,S9a,SA1 SA2,Amara M. Pemmore,GJ-2025-0386980,incentive_statement: Booked - (this rep's shipped-after amounts + credited after period) < Target while Payout > 0 => SA2; contract advance billing valid?
+2,S9a,SA1 SA2,Rafael E. Northwood,GJ-2025-0403426,incentive_statement: Booked - (this rep's shipped-after amounts + credited after period) < Target while Payout > 0 => SA2; contract advance billing valid?
+2,S9a,SA1 SA2,Victor T. Everford,GJ-2025-0353076,incentive_statement: Booked - (this rep's shipped-after amounts + credited after period) < Target while Payout > 0 => SA2; contract advance billing valid?
+2,S9a,SA1 SA2,Jonas F. Ashwick,GJ-2025-0414263,incentive_statement: Booked - (this rep's shipped-after amounts + credited after period) < Target while Payout > 0 => SA2; contract advance billing valid?
+2,S9a,SA1 SA2,Bianca M. Carrbrook,GJ-2025-0372162,incentive_statement: Booked - (this rep's shipped-after amounts + credited after period) < Target while Payout > 0 => SA2; contract advance billing valid?
+2,S9a,SA1 SA2,Priya B. Radstead,GJ-2025-0409131,incentive_statement: Booked - (this rep's shipped-after amounts + credited after period) < Target while Payout > 0 => SA2; contract advance billing valid?
+2,S9a,SA1 SA2,Grace N. Carrman,GJ-2025-0388350,incentive_statement: Booked - (this rep's shipped-after amounts + credited after period) < Target while Payout > 0 => SA2; contract advance billing valid?
+2,S9a,SA1 SA2,Ines E. Elmwick,GJ-2025-0318457,incentive_statement: Booked - (this rep's shipped-after amounts + credited after period) < Target while Payout > 0 => SA2; contract advance billing valid?
+2,S9a,SA1 SA2,Idris B. Wesson,GJ-2025-0374316,incentive_statement: Booked - (this rep's shipped-after amounts + credited after period) < Target while Payout > 0 => SA2; contract advance billing valid?
+2,S9a,SA1 SA2,Jude G. Caldmore,GJ-2025-0427275,incentive_statement: Booked - (this rep's shipped-after amounts + credited after period) < Target while Payout > 0 => SA2; contract advance billing valid?
+2,S9a,SA1 SA2,Nadia M. Carrby,GJ-2025-0409389,incentive_statement: Booked - (this rep's shipped-after amounts + credited after period) < Target while Payout > 0 => SA2; contract advance billing valid?
+2,S9a,SA1 SA2,Ivan R. Hartwick,GJ-2025-0423849,incentive_statement: Booked - (this rep's shipped-after amounts + credited after period) < Target while Payout > 0 => SA2; contract advance billing valid?
+2,S9a,SA1 SA2,Odile V. Langbrook,GJ-2025-0412115,incentive_statement: Booked - (this rep's shipped-after amounts + credited after period) < Target while Payout > 0 => SA2; contract advance billing valid?
+2,S12,K1 K2 K3,Stock count adjustment SC-2025-Q3-SITE-05,GJ-2025-0307697,"stock_count_sheet: counted by, tally vs recount, amended quantity + reason, third-party/customer stock; movements support?"
+2,S12,K1 K2 K3,Stock count adjustment SC-2025-Q4-SITE-06,GJ-2025-0427052,"stock_count_sheet: counted by, tally vs recount, amended quantity + reason, third-party/customer stock; movements support?"
+2,S12,K1 K2 K3,Stock count adjustment SC-2025-Q4-SITE-03,GJ-2025-0427025,"stock_count_sheet: counted by, tally vs recount, amended quantity + reason, third-party/customer stock; movements support?"
+2,S12,K1 K2 K3,Stock count adjustment SC-2025-Q1-SITE-08,GJ-2025-0094567,"stock_count_sheet: counted by, tally vs recount, amended quantity + reason, third-party/customer stock; movements support?"
+2,S12,K1 K2 K3,Stock count adjustment SC-2025-Q4-SITE-02,GJ-2025-0427536,"stock_count_sheet: counted by, tally vs recount, amended quantity + reason, third-party/customer stock; movements support?"
+2,S15,C1 C2 C3,Kenji N. Aldwell,GJ-2025-0090605,journal_voucher reason + support: capital request? asset number? invoices behind it; approver within limit
+2,S15,C1 C2 C3,Odile S. Blackby,GJ-2025-0091863,journal_voucher reason + support: capital request? asset number? invoices behind it; approver within limit
+3,S5,P5 (look-alike) / P1,Tomas P. Cromstead,GJ-2025-0087399,personnel_file HR actions (rehire?) and timesheet; account the pay goes to
+3,S5,P5 (look-alike) / P1,Aisha H. Greenson,GJ-2025-0123316,personnel_file HR actions (rehire?) and timesheet; account the pay goes to
+3,S5,P5 (look-alike) / P1,Felix F. Winfield,GJ-2025-0196982,personnel_file HR actions (rehire?) and timesheet; account the pay goes to
+3,S8,A3 S3 (worked example),Raviton Actuators LLC,GJ-2025-0089013,"PO requested by = receipt signed by, stores log empty; registry owners; vendor master onboarded by; disclosures"
+3,S8,A3 S3 (worked example),Braxcliff Composites Corp,GJ-2025-0250323,"PO requested by = receipt signed by, stores log empty; registry owners; vendor master onboarded by; disclosures"
+3,S8,A3 S3 (worked example),Torridge Propellant Systems Corp,GJ-2025-0367827,"PO requested by = receipt signed by, stores log empty; registry owners; vendor master onboarded by; disclosures"
+3,S8,A3 S3 (worked example),Kelbrook Actuators Ltd,GJ-2025-0223299,"PO requested by = receipt signed by, stores log empty; registry owners; vendor master onboarded by; disclosures"
+3,S8,A3 S3 (worked example),Varburn Bearings Corp,GJ-2025-0341942,"PO requested by = receipt signed by, stores log empty; registry owners; vendor master onboarded by; disclosures"
+3,S8,A3 S3 (worked example),Merrwood Radiation Electronics LLC,GJ-2026-0443937,"PO requested by = receipt signed by, stores log empty; registry owners; vendor master onboarded by; disclosures"
+3,S11b,W2 AUTH1,Wei K. Greenton,GJ-2025-0318063,journal_voucher approval route / recorded by; wire beneficiary vs the payee's own account
+4,S4,P1 P2 P3 P4,Elena W. Hartstead,GJ-2025-0023342,pay change: HR action and approver
+4,S14,A7,Junshire Castings Corp,GJ-2025-0057829,PO requested/approved by; same item split across POs

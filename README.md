@@ -35,9 +35,10 @@ One line: the team's Audit Clue JWT (`eyJhbGciOi...`). One token per team, valid
 CLICKHOUSE_CLOUD_API_KEY=<key id from the ClickHouse Cloud API key>
 CLICKHOUSE_CLOUD_API_SECRET=<key secret>
 CLICKHOUSE_SERVICE_ID=dfc4c3d7-9743-43d9-b013-63d8be722660
+GEMINI_API_KEY=<Gemini Developer API key>   # only needed for scripts/ocr.py (scanned receipts)
 ```
 
-`scripts/ch.py` reads these (environment variables with the same names override the file).
+`scripts/ch.py` and `scripts/ocr.py` read these (environment variables with the same names override the file).
 
 ### Check both work (free, no units)
 
@@ -80,23 +81,28 @@ SELECT filename, substring(text, 1, 300) FROM final.docs WHERE text ILIKE '%bank
   lists of entry IDs to request.
 - **Accuser (team lead):** the only person who runs `scripts/accuse.py final … --confirm-final`.
 
-**09:00 — free, 0 units (operator):**
+**Already done Saturday night (free, 0 units):** the final dataset was released early as a free download. It is
+loaded into ClickHouse (`final` database, 1,077,766 lines, balanced), its records are in `data/final/records/`,
+and the screens have run: `data/final/screens.md` and **`data/final/plan.csv`** (107 entries to request, ranked).
+To redo it from scratch (e.g. a teammate's fresh clone):
 
 ```powershell
 git pull
-python scripts/load_clickhouse.py final   # pulls the final ledger + records into ClickHouse, unpacks records to data/final/records
-python scripts/screens.py final           # schema self-check + all free screens -> data/final/screens.md
+python scripts/load_clickhouse.py final   # final ledger + records into ClickHouse, records unpacked to data/final/records
+cd scripts; python screens.py final; cd ..   # schema self-check + free screens -> data/final/screens.md + plan.csv
 ```
 
 - `load_clickhouse.py` must print `balanced=True`.
-- `screens.py` prints a schema self-check; any **ZERO** line means the final ledger uses a different memo/account
-  template for that family — fix that screen before trusting it.
+- `screens.py` prints a schema self-check; any **ZERO** line means that family is absent or its memo template
+  changed — fix that screen before trusting it.
 
-**09:15 onwards — spend units in the order of PLAYBOOK.md §2 (operator):**
+**09:00 onwards — spend units in the order of PLAYBOOK.md §2 (operator):**
 
 ```powershell
-python scripts/pbc.py final GJ-2025-0001234 GJ-2025-0005678     # cached, one ID per request, downloads + text + ClickHouse index
-python scripts/rules.py final                                    # RED / AMBER / GREEN per person (reads data/final/)
+python scripts/pbc.py final --plan 1                             # the 42 priority-1 entries of plan.csv (cached, 1 ID per request)
+python scripts/pbc.py final GJ-2025-0001234                      # single follow-ups (e.g. the payslip of the person an AMBER names)
+python scripts/ocr.py final --kinds expense_receipt,supplier_invoice   # scanned documents via Gemini (0 units)
+python scripts/rules.py final                                    # RED / AMBER / GREEN per person -> also data/final/findings.json
 python scripts/links.py final                                    # employee <-> supplier/payee links (addresses, households, accounts)
 python scripts/actions.py final                                  # change-log actions vs access rights
 python scripts/show.py final GJ-2025-0001234 -k purchase_order,goods_receipt   # read an entry's documents
@@ -126,8 +132,10 @@ the same entry twice, accuse on a pattern alone (thresholds, volume, self-approv
 | Script | What it does | Units |
 |---|---|---|
 | `scripts/load_clickhouse.py <ds>` | load ledger + record CSVs into ClickHouse, unpack records to `data/<ds>/records` | 0 |
-| `scripts/screens.py <ds>` | free ledger screens + schema self-check → `data/<ds>/screens.md` | 0 |
-| `scripts/pbc.py <ds> IDs…` | request documents (cache, idempotency key, 1 ID/request), download, extract text, index | **1 per new ID** |
+| `scripts/params.py <ds>` | thresholds + control accounts from the company's own policies, authority matrix and ledger | 0 |
+| `scripts/screens.py <ds>` | free ledger screens + schema self-check → `screens.md` + ranked `plan.csv` (+ recall check on practice) | 0 |
+| `scripts/pbc.py <ds> IDs… / --plan N` | request documents (cache, idempotency key, 1 ID/request), download, extract text, index | **1 per new ID** |
+| `scripts/ocr.py <ds> [--kinds …]` | read scanned receipts/PDFs with two Gemini models; keep only when they agree → `data/<ds>/ocr/` | 0 |
 | `scripts/rules.py <ds> [--person "Name"]` | rule engine over cached documents | 0 |
 | `scripts/links.py <ds>` | links between employees and outside parties | 0 |
 | `scripts/actions.py <ds>` | change-log census vs access rights | 0 |
@@ -146,8 +154,12 @@ PaperTrail/
 │   └── practice/
 │       ├── ledger.csv, records/  # practice data (committed)
 │       ├── accusations/*.json    # the 5 correct practice accusations (examples)
-│       ├── screens.md            # practice screen output
-│       └── pbc/ docs/ docs_text/ # PBC cache (git-ignored, local only)
+│       ├── screens.md, plan.csv  # practice screen output + request plan
+│       └── pbc/ docs/ docs_text/ ocr/ findings.json   # PBC cache + derived text (git-ignored, local only)
+│   └── final/
+│       ├── records/              # final company records (committed; free download)
+│       ├── screens.md, plan.csv  # Saturday-night screens and the ranked request plan (107 entries)
+│       └── ledger.csv.gz         # 26 MB free download (git-ignored; ClickHouse has it)
 ├── teamtoken.txt                 # git-ignored — you create it
 └── .env                          # git-ignored — you create it
 ```
@@ -162,5 +174,6 @@ PaperTrail/
 | ClickHouse `HTTP 401/403` | wrong key in `.env`, or Query API endpoints switched off in the service settings |
 | ClickHouse slow first query | service waking from idle — retry |
 | `screens.py` shows `ZERO` | the final ledger uses different memo/account wording — adapt that screen's pattern |
-| scanned receipts show `[scanned PDF …]` / `[.jpg file …]` | they need OCR/vision (e.g. Gemini) to read the amount |
+| scanned receipts show `[scanned PDF …]` / `[.jpg file …]` | run `python scripts/ocr.py <ds>`; a `<id>.disagree.txt` in `data/<ds>/ocr/` means the two models read different amounts — open the image yourself |
+| `ocr.py` HTTP 403/401 | `GEMINI_API_KEY` missing or not a Gemini Developer API key (it uses generativelanguage.googleapis.com) |
 | `rules.py` finds nothing | nothing fetched yet — rules run only on documents in `data/<ds>/` |
