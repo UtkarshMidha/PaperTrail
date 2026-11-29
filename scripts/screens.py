@@ -105,14 +105,14 @@ dict(id="S6", rules="E2", title=f"Expense claims just under the second-approval 
 sql=f"""WITH c AS {CLAIM}
 SELECT who, count() AS claims, countIf(amt >= {LO * EXP} AND amt < {EXP} AND amt != floor(amt)) AS near_limit_cents,
        countIf(amt >= {LO * EXP} AND amt < {EXP} AND amt = floor(amt)) AS near_limit_whole,
-       arraySlice(groupArrayIf(entry, amt >= {LO * EXP} AND amt < {EXP} AND amt != floor(amt)), 1, 5) AS request_these
+       arraySlice(arraySort(groupArrayIf(entry, amt >= {LO * EXP} AND amt < {EXP} AND amt != floor(amt))), 1, 5) AS request_these
 FROM c GROUP BY who HAVING near_limit_cents > 0 ORDER BY near_limit_cents DESC, near_limit_cents / claims DESC LIMIT 15""",
 plan=[dict(when=lambda r: int(r["near_limit_cents"]) >= 3, take=6, per=2, prio=2, subject="who",
            check="claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?")]),
 
 dict(id="S6c", rules="E6", title="Same employee claims the same amount to the cent on two different claims (one receipt claimed twice?)",
 sql=f"""WITH c AS {CLAIM}
-SELECT who, amt, count() AS k, groupArray(entry) AS request_these, groupArray(d) AS dates
+SELECT who, amt, count() AS k, arraySort(groupArray(entry)) AS request_these, arraySort(groupArray(d)) AS dates
 FROM c WHERE amt != floor(amt) AND amt >= 20 GROUP BY who, amt HAVING k >= 2 ORDER BY k DESC, amt DESC LIMIT 20""",
 plan=[dict(when=lambda r: True, take=6, per=2, prio=2, subject="who", check="same receipt number / merchant / date on both claims")]),
 
@@ -197,7 +197,7 @@ sql=f"""WITH inv AS (SELECT * FROM {INV} WHERE NOT adj),
 lim AS (SELECT arrayJoin({[float(x) for x in LIMITS]}) AS L),
 near AS (SELECT i.*, L FROM inv i CROSS JOIN lim WHERE amt >= {LO} * L AND amt < L),
 base AS (SELECT supplier, count() AS n_all FROM inv GROUP BY supplier)
-SELECT a.supplier AS supplier, a.L AS lim, count() AS close_pairs, any(base.n_all) AS invoices, groupUniqArray(a.appr) AS approvers, any(a.entry) AS request_this
+SELECT a.supplier AS supplier, a.L AS lim, count() AS close_pairs, any(base.n_all) AS invoices, groupUniqArray(a.appr) AS approvers, min(a.entry) AS request_this
 FROM near a JOIN near b ON a.supplier = b.supplier AND a.L = b.L AND a.entry < b.entry AND abs(dateDiff('day', a.d, b.d)) <= 7
 JOIN base ON base.supplier = a.supplier
 GROUP BY a.supplier, a.L ORDER BY close_pairs / invoices DESC LIMIT 15""",
@@ -276,13 +276,14 @@ for x in plan:
 out.append(f"\n## PBC plan: {len(plan)} entries = {len(plan)} units (priority: count) {dict(sorted(by_p.items()))} -> plan.csv")
 print(f"plan: {len(plan)} entries / units by priority {dict(sorted(by_p.items()))} -> data/{ds}/plan.csv")
 
-# Recall check against known answers (practice): does the first-pass plan touch every confirmed culprit's scheme?
-acc = sorted((ROOT / "data" / ds / "accusations").glob("*.json"))
+# Recall check against known answers: accusations Cortea marked correct (practice). Does the plan touch each scheme?
+log = ROOT / "data" / ds / "accusations.jsonl"
+acc = {x["request"]["name"]: x["request"] for x in map(json.loads, log.open(encoding="utf-8") if log.exists() else [])
+       if x["response"].get("correct") is True}
 if acc:
     out.append("\n## Recall check against the confirmed accusations\n")
     planned = {x["entry"]: x for x in plan}
-    for f in acc:
-        j = json.loads(f.read_text())
+    for j in acc.values():
         hit = [planned[e]["screen"] + ":" + e for e in j["transaction_ids"] if e in planned]
         line = f"- {'HIT ' if hit else 'MISS'} {j['name']}: {', '.join(hit) or 'no planned entry among the ' + str(len(j['transaction_ids'])) + ' cited'}"
         out.append(line); print(line)

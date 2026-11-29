@@ -24,7 +24,7 @@ def env(name, default=""):
     if os.environ.get(name):
         return os.environ[name]
     f = ROOT / ".env"
-    for line in (f.read_text().splitlines() if f.exists() else []):
+    for line in (f.read_text(encoding="utf-8-sig").splitlines() if f.exists() else []):
         if line.startswith(name + "="):
             return line.split("=", 1)[1].split(" #")[0].strip()
     return default

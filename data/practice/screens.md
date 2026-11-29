@@ -143,14 +143,14 @@ Parameters (from the company's own records/data): {"expense_second_approval": 50
 
 | who | claims | near_limit_cents | near_limit_whole | request_these |
 |---|---|---|---|---|
-| Emil K. Merwood | 79 | 19 | 0 | ['GJ-2025-0029461', 'GJ-2025-0003641', 'GJ-2025-0010493', 'GJ-2025-0018164', 'GJ |
-| Esme D. Northwell | 37 | 11 | 0 | ['GJ-2025-0008180', 'GJ-2025-0028384', 'GJ-2025-0001279', 'GJ-2025-0028793', 'GJ |
-| Lena T. Winley | 43 | 11 | 0 | ['GJ-2025-0040007', 'GJ-2025-0036230', 'GJ-2025-0017488', 'GJ-2025-0004363', 'GJ |
-| Robin P. Fenfield | 59 | 11 | 0 | ['GJ-2025-0005916', 'GJ-2025-0017396', 'GJ-2025-0016669', 'GJ-2025-0023914', 'GJ |
-| Omar F. Carrman | 84 | 11 | 0 | ['GJ-2025-0004654', 'GJ-2025-0005043', 'GJ-2025-0010120', 'GJ-2025-0011519', 'GJ |
-| Diego C. Blackley | 87 | 5 | 0 | ['GJ-2025-0027396', 'GJ-2025-0027646', 'GJ-2025-0036103', 'GJ-2025-0030262', 'GJ |
-| Aisha A. Langwell | 81 | 4 | 0 | ['GJ-2025-0022151', 'GJ-2025-0040082', 'GJ-2025-0032033', 'GJ-2025-0026616'] |
-| Alex D. Everman | 4 | 2 | 0 | ['GJ-2025-0021858', 'GJ-2025-0017969'] |
+| Emil K. Merwood | 79 | 19 | 0 | ['GJ-2025-0001704', 'GJ-2025-0003641', 'GJ-2025-0010493', 'GJ-2025-0010834', 'GJ |
+| Esme D. Northwell | 37 | 11 | 0 | ['GJ-2025-0001279', 'GJ-2025-0008180', 'GJ-2025-0011919', 'GJ-2025-0013393', 'GJ |
+| Lena T. Winley | 43 | 11 | 0 | ['GJ-2025-0002721', 'GJ-2025-0004363', 'GJ-2025-0004841', 'GJ-2025-0011889', 'GJ |
+| Robin P. Fenfield | 59 | 11 | 0 | ['GJ-2025-0005916', 'GJ-2025-0007445', 'GJ-2025-0011326', 'GJ-2025-0011449', 'GJ |
+| Omar F. Carrman | 84 | 11 | 0 | ['GJ-2025-0004654', 'GJ-2025-0005043', 'GJ-2025-0007373', 'GJ-2025-0008107', 'GJ |
+| Diego C. Blackley | 87 | 5 | 0 | ['GJ-2025-0021300', 'GJ-2025-0027396', 'GJ-2025-0027646', 'GJ-2025-0030262', 'GJ |
+| Aisha A. Langwell | 81 | 4 | 0 | ['GJ-2025-0022151', 'GJ-2025-0026616', 'GJ-2025-0032033', 'GJ-2025-0040082'] |
+| Alex D. Everman | 4 | 2 | 0 | ['GJ-2025-0017969', 'GJ-2025-0021858'] |
 | Vera D. Cromton | 26 | 2 | 0 | ['GJ-2025-0007360', 'GJ-2025-0031052'] |
 | Nora L. Oakford | 26 | 2 | 0 | ['GJ-2025-0010537', 'GJ-2026-0044140'] |
 | Fatima D. Oakby | 31 | 2 | 0 | ['GJ-2025-0029101', 'GJ-2025-0034196'] |
@@ -277,15 +277,15 @@ Parameters (from the company's own records/data): {"expense_second_approval": 50
 | Ostmill Seals Co | 10000 | 1 | 15 | [''] | GJ-2025-0007495 |
 | Rinmill Seals Corp | 50000 | 1 | 22 | ['Kofi D. Mercombe'] | GJ-2025-0025081 |
 | Junington Castings Ltd | 5000 | 1 | 32 | [''] | GJ-2025-0029523 |
-| Zimgate Bearings LLC | 25000 | 15 | 496 | [''] | GJ-2026-0042233 |
+| Zimgate Bearings LLC | 25000 | 15 | 496 | [''] | GJ-2025-0005773 |
 | Corbridge Actuators Co | 5000 | 1 | 35 | [''] | GJ-2025-0023785 |
 | Northfield Radiation Electronics Inc | 10000 | 1 | 35 | [''] | GJ-2025-0015596 |
-| Zimgate Bearings LLC | 50000 | 10 | 496 | ['Kofi D. Mercombe'] | GJ-2025-0011673 |
+| Zimgate Bearings LLC | 50000 | 10 | 496 | ['Kofi D. Mercombe'] | GJ-2025-0000745 |
 | Quorview Staffing Co | 10000 | 1 | 54 | ['Morgan T. Fairbrook'] | GJ-2025-0004547 |
 | Zimiton Bearings Ltd | 5000 | 1 | 61 | [''] | GJ-2025-0013367 |
 | Zenhaven Fasteners Corp | 5000 | 1 | 61 | [''] | GJ-2025-0036340 |
 | Zenhaven Fasteners Corp | 10000 | 1 | 61 | [''] | GJ-2025-0011608 |
-| Rinport Fasteners LLC | 5000 | 2 | 141 | [''] | GJ-2025-0034671 |
+| Rinport Fasteners LLC | 5000 | 2 | 141 | [''] | GJ-2025-0033913 |
 | Ostmark Actuators Inc | 5000 | 1 | 131 | [''] | GJ-2025-0023088 |
 | Varburn Alloys LLC | 10000 | 1 | 201 | [''] | GJ-2025-0007271 |
 | Varburn Alloys LLC | 5000 | 1 | 201 | [''] | GJ-2025-0004904 |
@@ -300,6 +300,6 @@ Parameters (from the company's own records/data): {"expense_second_approval": 50
 
 - HIT  Lucas K. Fairmore: S4:GJ-2025-0015702, S4:GJ-2025-0015788
 - HIT  Cyrus C. Halworth: S3:GJ-2025-0000884
-- HIT  Nora S. Keston: S8:GJ-2025-0020869
-- HIT  Emil K. Merwood: S6:GJ-2025-0003641
 - HIT  Callum E. Northwood: S1:GJ-2025-0028954, S1:GJ-2025-0033888
+- HIT  Nora S. Keston: S8:GJ-2025-0020869
+- HIT  Emil K. Merwood: S6:GJ-2025-0001704, S6:GJ-2025-0003641

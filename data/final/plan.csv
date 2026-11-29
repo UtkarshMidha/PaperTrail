@@ -41,29 +41,30 @@ priority,screen,rules,subject,entry,check
 1,S4,P1 P2 P3 P4,Idris Y. Northton,GJ-2025-0161040,"personnel_file: record created by, HR hire action?, household; account_holder of the paid account; timesheet hours -> then the creator's payslip"
 1,S4,P1 P2 P3 P4,Tara H. Fenridge,GJ-2025-0160336,"personnel_file: record created by, HR hire action?, household; account_holder of the paid account; timesheet hours -> then the creator's payslip"
 1,S4,P1 P2 P3 P4,Avery B. Halcombe,GJ-2025-0055745,"personnel_file: record created by, HR hire action?, household; account_holder of the paid account; timesheet hours -> then the creator's payslip"
-2,S6,E2,Dev B. Dunson,GJ-2025-0268155,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
-2,S6,E2,Dev B. Dunson,GJ-2025-0288684,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
-2,S6,E2,Amara M. Ashby,GJ-2025-0374049,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
-2,S6,E2,Amara M. Ashby,GJ-2025-0029747,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
-2,S6,E2,Nico J. Ashfield,GJ-2025-0203480,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
-2,S6,E2,Nico J. Ashfield,GJ-2025-0313539,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
-2,S6,E2,Quinn F. Halbrook,GJ-2025-0237993,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
-2,S6,E2,Quinn F. Halbrook,GJ-2025-0078942,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
-2,S6,E2,Chloe F. Stockwell,GJ-2025-0028072,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
-2,S6,E2,Chloe F. Stockwell,GJ-2025-0121729,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
-2,S6,E2,Bianca P. Fenmore,GJ-2025-0294039,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
-2,S6,E2,Bianca P. Fenmore,GJ-2025-0061444,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
+2,S6,E2,Dev B. Dunson,GJ-2025-0008532,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
+2,S6,E2,Dev B. Dunson,GJ-2025-0011978,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
+2,S6,E2,Amara M. Ashby,GJ-2025-0013709,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
+2,S6,E2,Amara M. Ashby,GJ-2025-0018602,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
+2,S6,E2,Nico J. Ashfield,GJ-2025-0012615,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
+2,S6,E2,Nico J. Ashfield,GJ-2025-0029745,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
+2,S6,E2,Quinn F. Halbrook,GJ-2025-0012529,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
+2,S6,E2,Quinn F. Halbrook,GJ-2025-0015271,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
+2,S6,E2,Chloe F. Stockwell,GJ-2025-0014436,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
+2,S6,E2,Chloe F. Stockwell,GJ-2025-0017333,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
+2,S6,E2,Bianca P. Fenmore,GJ-2025-0012232,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
+2,S6,E2,Bianca P. Fenmore,GJ-2025-0028060,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
+2,S6c,E6,Amara M. Ashby,GJ-2025-0072047,same receipt number / merchant / date on both claims
 2,S6c,E6,Amara M. Ashby,GJ-2025-0267539,same receipt number / merchant / date on both claims
-2,S6c,E6,Amara M. Ashby,GJ-2025-0304643,same receipt number / merchant / date on both claims
 2,S6c,E6,Amara M. Ashby,GJ-2025-0119579,same receipt number / merchant / date on both claims
+2,S6c,E6,Amara M. Ashby,GJ-2025-0304643,same receipt number / merchant / date on both claims
 2,S6c,E6,Dev B. Dunson,GJ-2025-0089037,same receipt number / merchant / date on both claims
 2,S6c,E6,Dev B. Dunson,GJ-2025-0174775,same receipt number / merchant / date on both claims
 2,S6c,E6,Sofia M. Thornton,GJ-2025-0107533,same receipt number / merchant / date on both claims
 2,S6c,E6,Sofia M. Thornton,GJ-2025-0194473,same receipt number / merchant / date on both claims
 2,S6c,E6,Alex R. Stockby,GJ-2025-0044180,same receipt number / merchant / date on both claims
 2,S6c,E6,Alex R. Stockby,GJ-2025-0363829,same receipt number / merchant / date on both claims
-2,S6c,E6,Anya J. Carrwell,GJ-2025-0134947,same receipt number / merchant / date on both claims
 2,S6c,E6,Anya J. Carrwell,GJ-2025-0110299,same receipt number / merchant / date on both claims
+2,S6c,E6,Anya J. Carrwell,GJ-2025-0134947,same receipt number / merchant / date on both claims
 2,S9,SA1 SA2,Chloe A. Marlstead,GJ-2025-0423372,"dispatch shipped after year end / release overridden; contract; incentive statement: target vs booked, payout"
 2,S9,SA1 SA2,Sofia M. Thornton,GJ-2025-0413264,"dispatch shipped after year end / release overridden; contract; incentive statement: target vs booked, payout"
 2,S9,SA1 SA2,Dana R. Northwood,GJ-2025-0396903,"dispatch shipped after year end / release overridden; contract; incentive statement: target vs booked, payout"
@@ -105,4 +106,4 @@ priority,screen,rules,subject,entry,check
 3,S8,A3 S3 (worked example),Merrwood Radiation Electronics LLC,GJ-2026-0443937,"PO requested by = receipt signed by, stores log empty; registry owners; vendor master onboarded by; disclosures"
 3,S11b,W2 AUTH1,Wei K. Greenton,GJ-2025-0318063,journal_voucher approval route / recorded by; wire beneficiary vs the payee's own account
 4,S4,P1 P2 P3 P4,Elena W. Hartstead,GJ-2025-0023342,pay change: HR action and approver
-4,S14,A7,Junshire Castings Corp,GJ-2025-0057829,PO requested/approved by; same item split across POs
+4,S14,A7,Junshire Castings Corp,GJ-2025-0010855,PO requested/approved by; same item split across POs

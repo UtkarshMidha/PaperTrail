@@ -2,7 +2,7 @@
 
 CLI: python scripts/ch.py "SELECT count() FROM practice.ledger"
 """
-import base64, json, os, sys, urllib.error, urllib.request
+import base64, json, os, sys, time, urllib.error, urllib.request
 from pathlib import Path
 
 ENV_FILE = Path(__file__).resolve().parent.parent / ".env"
@@ -11,7 +11,7 @@ ENV_FILE = Path(__file__).resolve().parent.parent / ".env"
 def _env():
     env = {}
     if ENV_FILE.exists():
-        for line in ENV_FILE.read_text().splitlines():
+        for line in ENV_FILE.read_text(encoding="utf-8-sig").splitlines():  # -sig: Notepad may save a BOM
             if "=" in line and not line.lstrip().startswith("#"):
                 k, v = line.split("=", 1)
                 env[k.strip()] = v.strip()
@@ -26,11 +26,18 @@ def query(sql, timeout=600):
     url = f"https://queries.clickhouse.cloud/service/{e['CLICKHOUSE_SERVICE_ID']}/run?format=JSONEachRow"
     req = urllib.request.Request(url, data=json.dumps({"sql": sql}).encode(), method="POST",
                                  headers={"Authorization": f"Basic {auth}", "Content-Type": "application/json"})
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
-            body = r.read().decode()
-    except urllib.error.HTTPError as err:
-        raise RuntimeError(f"HTTP {err.code}: {err.read().decode()[:1000]}") from None
+    for attempt in range(4):  # an idle ClickHouse Cloud service sleeps; the first queries fail while it wakes up
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                body = r.read().decode()
+            break
+        except urllib.error.HTTPError as err:
+            if err.code < 500 or attempt == 3:
+                raise RuntimeError(f"HTTP {err.code}: {err.read().decode()[:1000]}") from None
+        except (urllib.error.URLError, TimeoutError, ConnectionError):
+            if attempt == 3:
+                raise
+        time.sleep(10 * (attempt + 1))
     if not body.lstrip().startswith("{"):  # INSERT/DDL replies are not JSON rows
         return []
     return [json.loads(line) for line in body.splitlines() if line.strip()]
