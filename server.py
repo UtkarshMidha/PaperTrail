@@ -17,7 +17,8 @@ DIST = (ROOT / "ui" / "dist").resolve()
 sys.path.insert(0, str(ROOT / "scripts"))
 DATASETS = ("practice", "final")
 STEPS = {"load": ["scripts/load_clickhouse.py", "{ds}"], "screens": ["scripts/screens.py", "{ds}"], "rules": ["scripts/rules.py", "{ds}"], "ocr": ["scripts/ocr.py", "{ds}"],
-         "confirm": ["scripts/ocr.py", "{ds}", "--confirm"], "review": ["scripts/review.py", "{ds}"], "standards": ["scripts/standards.py"]}
+         "confirm": ["scripts/ocr.py", "{ds}", "--confirm"], "review": ["scripts/review.py", "{ds}"], "standards": ["scripts/standards.py"],
+         "followups": ["scripts/followups.py", "{ds}", "--fetch"]}
 PATTERNS = [("payroll", "Payroll", ("S4", "S4b", "S5"), ("PAY",)), ("payees", "Payees & approvals", ("S3", "S11b"), ("WIR", "AUTH")),
             ("suppliers", "Supplier links", ("S8", "S1b"), ("SUP",)), ("duplicates", "Paid twice & splits", ("S1", "S14"), ("AP",)),
             ("expenses", "Expenses", ("S6", "S6c"), ("EXP",)), ("sales", "Sales cut-off", ("S9", "S9a"), ("SA",)),
@@ -352,13 +353,18 @@ class Handler(BaseHTTPRequestHandler):
                         return self.send(400, {"error": "no valid entry numbers"})
                     if ds == "final" and body.get("confirm") is not True:
                         return self.send(400, {"error": "final requests spend metered units: confirm first"})
+                    if any(d == ds and JOBS[j]["status"] == "running" for (d, s), j in LAST.items()):
+                        return self.send(409, {"error": f"wait: another step is still running on {ds}"})
                     return self.send(200, start_job(["scripts/pbc.py", ds, *entries, "--only-these"], f"Request {len(entries)} entries", ds, "pbc"))
                 if step == "review_person":
                     return self.send(200, start_job(["scripts/review.py", ds, "--person", str(body.get("person", ""))], "Review with Gemini"))
                 if step not in STEPS:
                     return self.send(400, {"error": f"unknown step {step}"})
-                if LAST.get((ds, step)) and JOBS[LAST[(ds, step)]]["status"] == "running":
-                    return self.send(409, {"error": f"{step} is already running"})
+                busy = [s for (d, s), j in LAST.items() if d == ds and JOBS[j]["status"] == "running"]
+                if busy and step != "standards":  # steps read each other's output: one at a time per dataset
+                    return self.send(409, {"error": f"wait: {busy[0]} is still running on {ds}"})
+                if step == "followups" and ds == "final" and body.get("confirm") is not True:
+                    return self.send(400, {"error": "round 2 spends metered units: confirm first"})
                 return self.send(200, start_job([a.format(ds=ds) for a in STEPS[step]], step, ds, step))
             if u.path == "/api/validate":
                 from accuse import validate

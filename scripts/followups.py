@@ -1,7 +1,7 @@
 """Round 2: the payslip entry of every person whose OWN act shows up in round-1 documents, when their personnel file
 (home, household, accounts) has not been received yet. One unit each settles most AMBER links (S3/SUP7, W1, P1, S1).
 
-Usage: python scripts/followups.py <practice|final> [--file out.txt]     (free: findings.json + ledger)
+Usage: python scripts/followups.py <practice|final> [--file out.txt] [--fetch]   (--fetch: request them (1 unit each), then re-run the rules)
 Run rules.py first. Then: python scripts/pbc.py <ds> --file out.txt --only-these
 """
 import csv, json, os, re, sys
@@ -59,3 +59,8 @@ for p in findings:
 if "--file" in sys.argv:
     Path(sys.argv[sys.argv.index("--file") + 1]).write_text("\n".join(out))
 print(f"{len(out)} follow-up entries (1 unit each)")
+if "--fetch" in sys.argv and out:  # the UI's round-2 step: request, then apply the rules to what arrived
+    import subprocess
+    subprocess.run([sys.executable, str(ROOT / "scripts" / "pbc.py"), ds, *out, "--only-these", "--no-index"], check=True)
+    subprocess.run([sys.executable, str(ROOT / "scripts" / "rules.py"), ds], check=True)
+    print("round 2 done: run it again until it lists 0 entries")

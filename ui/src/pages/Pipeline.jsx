@@ -16,6 +16,8 @@ const STEPS = [
     (d) => d.gemini.scans_total ? `${n(d.gemini.scans_total)} scans read.` : 'No scans read yet.'],
   ['Apply the rules', 'Deterministic rules turn documents into RED evidence, AMBER leads and GREEN look-alikes, per person.', ['no units', 'no tokens'], 'rules',
     (d) => `${n(d.counts.people)} people with findings, ${n(d.counts.red)} with evidence.`],
+  ['Round 2: follow-ups', 'For each person whose own act shows on a lead: one payslip (home, household, accounts). For a rep whose bonus rests on reversed sales: their credited invoices. Then the rules run again. Repeat until it requests nothing.', ['1 unit per entry', 'Cortea PBC'], 'followups',
+    (d) => `${n(d.counts.cache - d.counts.plan_cached)} follow-up entries received so far.`],
   ['Confirm the scans that matter', 'Only scans a RED finding depends on get an independent second read; 2 of 3 models must agree or the scan is withdrawn.', ['no units', 'Gemini Flash, Pro on a tie'], 'confirm',
     (d) => `${n(d.gemini.scans_confirmed)} of ${n(d.gemini.scans_total)} scans confirmed by a second model (only scans a RED finding cites need it).`],
   ['Gemini review', 'Gemini reads the cited documents of each RED case against the look-alike list. It can hold a case back, never accuse. Writes drafts and values each case.', ['no units', 'Gemini Pro, two reads on the final'], 'review',
@@ -36,7 +38,10 @@ function Step({ i, title, text, cost, step, status, ds, refresh, go, initial }) 
   const { job, error, start, running } = useJob(() => refresh(), initial)
   const action = step === 'plan' ? <button className="btn light" onClick={() => go('Plan')}>Open the plan</button>
     : step === 'accuse' ? <button className="btn light" onClick={() => go('Accuse')}>Open the drafts</button>
-    : <button className="btn primary" disabled={running} onClick={() => start(api.run(ds, step))}><Icon name="play" size={14} />{running ? 'Running' : 'Run'}</button>
+    : <button className="btn primary" disabled={running} onClick={() => {
+        if (step === 'followups' && ds === 'final' && !window.confirm('Round 2 spends one metered unit per entry it requests. Continue?')) return
+        start(api.run(ds, step, step === 'followups' ? { confirm: true } : {}))
+      }}><Icon name="play" size={14} />{running ? 'Running' : 'Run'}</button>
   return (
     <section className={`panel step ${running ? 'is-running' : ''}`} aria-label={title}>
       <div className="step-no">{i + 1}</div>
