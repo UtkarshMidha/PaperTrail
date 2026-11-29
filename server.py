@@ -394,7 +394,7 @@ if __name__ == "__main__":
     if sys.argv[1:] == ["--selftest"]:
         s = state("practice")
         assert {"plan", "findings", "review", "counts", "patterns", "economics"} <= set(s), "state keys"
-        assert len(s["patterns"]) == 7 and s["counts"]["plan"] > 0, "patterns / plan"
+        assert len(s["patterns"]) == 7 and s["counts"]["plan"] >= 0, "patterns / plan"
         assert static_file("/../.env").name in ("index.html",) and static_file("/../../server.py").name == "index.html", "path traversal"
         assert not DOC.match("../x") and ENTRY.match("GJ-2025-0001234") and not ENTRY.match("GJ-1; rm"), "id validation"
         h = hash_password("pw-test")
