@@ -431,6 +431,70 @@ for did, fn, t in by_kind["incentive_statement"]:
         F(rep, "AMBER", "SA1 billed before year end, shipped after (not bonus-critical)", early["entries"][0] if early.get("entries") else "",
           f"{early['amount']:,.0f} shipped after year end; booked {booked:,.0f} vs target {target:,.0f}", [did])
 
+# ---------- SUP9: a supplier payment diverted (any route) to an account held by an employee's household ----------
+own_payroll = {v["payroll_acct"]: n for n, v in people.items() if v.get("payroll_acct")}
+for e, m in entry_docs.items():
+    pi = next((docs[d][1] for f, d in m.items() if f.startswith("payment_instruction") and d in docs), "")
+    vm = next((docs[d][1] for f, d in m.items() if f.startswith("vendor_master") and d in docs), "")
+    acct = fld(pi, "Beneficiary account")
+    master = (re.search(r"\n[^,\n]+,[^,\n]+,(ACCT-\d+),", vm) or [0, ""])[1]
+    if not acct.startswith("ACCT-") or not master or acct == master:
+        continue
+    addr = norm(holders.get(acct, {}).get("address") or payees.get(acct, {}).get("address", ""))
+    hname = holders.get(acct, {}).get("holder") or payees.get(acct, {}).get("name", "")
+    linked = {n for n, _ in addr_owner.get(addr, set())} | {n for n, _ in hh_of.get(hname, set())} | ({own_payroll[acct]} if acct in own_payroll else set())
+    corr = next((docs[d][1] for f, d in m.items() if f.startswith("entry_correspondence") and d in docs), "")
+    ch = next((docs[d][1] for f, d in m.items() if f.startswith("entry_change_history") and d in docs), "")
+    sup = (re.search(r"\n[^,\n]+,([^,\n]+),ACCT-", vm) or [0, ""])[1]
+    ev = [d for f, d in m.items() if f.startswith(("payment_instruction", "payee_setup", "account_holder", "vendor_master", "entry_correspondence", "entry_change_history"))]
+    for n in linked:
+        pid = people.get(n, {}).get("pid", "")
+        acted = pid and (f"{n} ({pid})" in corr or f"({pid})" in fld(pi, "Beneficiary account keyed manually by") or f"{n} ({pid}),{e}" in ch
+                         or f"({pid}),GJ" in ch and "bank_ref" in ch or party_role.get(sup, {}).get(n))
+        F(n, "RED" if acted else "AMBER", "SUP9 supplier payment diverted to an account held by this person's household" + ("" if acted else " (no act seen)"),
+          e, f"{sup}: paid to {acct} ({hname}, {addr}) instead of the master account {master}", ev + ([people[n]["doc"]] if n in people else []))
+
+# ---------- PAY6 / PAY7: payroll changed by someone else (leaver reactivated, bank account switched) ----------
+pid_name_of = {v["pid"]: n for n, v in people.items() if v.get("pid")}
+paid_to = defaultdict(list)  # employee person ID -> [(entry, account, payslip doc)]
+for did, fn, t in by_kind["payslip"]:
+    who_pid = (re.search(r"Person ID\s*\|?\s*\n?\s*(p-\d+)", t) or [0, ""])[1]
+    a = (re.search(r"Paid to account\s*\|?\s*\n?\s*(ACCT-\d+)", t) or [0, ""])[1]
+    e = next((x for x, mm in entry_docs.items() if did in mm.values()), "")
+    if who_pid and a:
+        paid_to[who_pid].append((e, a, did))
+seen_changes = set()
+for e, m in entry_docs.items():
+    ch = next((docs[d][1] for f, d in m.items() if f.startswith("entry_change_history") and d in docs), "")
+    for when, actor, apid, emp, field, old, new in re.findall(r"\n([^,\n]+),([^,\n(]+) \((p-\d+)\),(p-\d+),people,(payroll_status|payroll_bank_ref),([^,\n]*),([^,\n]*)", ch):
+        actor, key = actor.strip(), (apid, emp, field, new)
+        if apid == emp or key in seen_changes:
+            continue
+        seen_changes.add(key)
+        hh = {norm(people.get(actor, {}).get("home", ""))} | {norm(a) for _, _, a in people.get(actor, {}).get("household", [])}
+        hhn = {hn for hn, _, _ in people.get(actor, {}).get("household", [])}
+        accts = [new] if field == "payroll_bank_ref" else [a for _, a, _ in paid_to.get(emp, [])]
+        hit = [a for a in accts if a in own_accts.get(actor, set()) or norm(holders.get(a, {}).get("address", "")) in hh - {""}
+               or holders.get(a, {}).get("holder") in hhn]
+        rule = "PAY6 reactivated a leaver on payroll" if field == "payroll_status" else "PAY7 switched another employee's payroll account"
+        cite = [d for f, d in m.items() if f.startswith("entry_change_history")] + [holders[a]["doc"] for a in hit if a in holders]
+        F(actor, "RED" if hit else "AMBER", rule + (" and the pay lands in their own household's account" if hit else ""), e,
+          f"{pid_name_of.get(emp, emp)}: {field} {old} -> {new} on {when}" + (f"; paid to {hit}" if hit else ""), cite)
+
+# ---------- SA3: billing released although the order thread says the goods could not ship (act evidence) ----------
+NO_SHIP = r"(?i)not picked|no stock is allocated|has not arrived|build is not finished|not been through final test|nothing can ship|dispatch will be next year|earliest dispatch is in"
+for e, m in entry_docs.items():
+    ch = next((docs[d][1] for f, d in m.items() if f.startswith("entry_change_history") and d in docs), "")
+    corr = next((docs[d][1] for f, d in m.items() if f.startswith("entry_correspondence") and d in docs), "")
+    rel = re.findall(r"\n[^,\n]+,([^,\n(]+) \((p-\d+)\),[^,\n]+,sales,release_hold,", ch)
+    if rel and re.search(NO_SHIP, corr):
+        cite = [d for f, d in m.items() if f.startswith(("entry_change_history", "entry_correspondence", "sales_order", "dispatch_record"))]
+        for actor, _ in rel:
+            F(actor.strip(), "AMBER", "SA3 released billing after being told the goods could not ship", e, "release_hold changed; thread: goods could not ship", cite)
+    elif rel and re.search(r"(?i)carrier missed", corr):
+        for actor, _ in rel:
+            F(actor.strip(), "GREEN", "SA4c shipment slipped for a carrier delay (documented)", e, "carrier missed the collection", [])
+
 # ---------- CAPITALISATION: CAP1 services moved into property and equipment decided the approver's profit bonus ----------
 # POL-CAP: services are expensed. Quarter totals come free from the ledger (screens.py -> capex.json); the act comes from a
 # received journal voucher (approved by override / approval recorded by them / prepared and approved themselves).

@@ -14,7 +14,7 @@ DATA = ROOT / os.environ.get("PT_DATA", "data")
 ds = sys.argv[1]
 D = DATA / ds
 # findings that name the person's own act on a suspicious lead (the link to money is what the payslip settles)
-ACTS = ("AP2", "PAY3", "WIR3", "WIR2", "SUP1a", "SUP3", "SUP6", "SUP7a", "SUP8", "AP3", "WIR5a")  # bonus-based cases (CAP1, K1) need no personnel file
+ACTS = ("AP2", "PAY3", "WIR3", "WIR2", "SUP1a", "SUP3", "SUP6", "SUP7a", "SUP8", "AP3", "WIR5a", "SUP9", "PAY6", "PAY7")  # bonus-based cases (CAP1, K1) need no personnel file
 lines = (D / "records" / "company" / "staff-directory.csv").read_text(encoding="utf-8-sig").splitlines()
 staff = {r["Name"]: r for r in csv.DictReader(lines[next((i for i, l in enumerate(lines) if not l.strip()), -1) + 1:])}
 have = {m.group(1) for p in (D / "pbc").glob("*.json") for d in json.loads(p.read_text())["documents"]

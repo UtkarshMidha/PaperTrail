@@ -51,7 +51,7 @@ def doc_text(did, keys=(), limit=1600):
 
 # the cached evidence: entry -> [(document_id, filename)]; act documents are those whose ID field names the person
 # rules that tie money (or a bonus) to the person or their household; RULES.md section 10 requires one of these
-MONEY_TRAIL = {"PAY1", "PAY2", "WIR1", "WIR5", "SUP1", "SUP2", "SUP7", "EXP2", "EXP6", "SA2", "CAP1", "K1"}
+MONEY_TRAIL = {"PAY1", "PAY2", "PAY6", "PAY7", "WIR1", "WIR5", "SUP1", "SUP2", "SUP7", "SUP9", "EXP2", "EXP6", "SA2", "CAP1", "K1"}
 ACT_KINDS = ("entry_change_history", "purchase_order", "goods_receipt", "payee_setup", "journal_voucher", "approval_record",
              "claim_form", "expense_claims_list", "vendor_change_history", "wire_instruction", "sales_order", "stock_count_sheet",
              "ap_voucher", "bank_change_history")
