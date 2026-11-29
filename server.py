@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parent
 DIST = (ROOT / "ui" / "dist").resolve()
 sys.path.insert(0, str(ROOT / "scripts"))
 DATASETS = ("practice", "final")
-STEPS = {"screens": ["scripts/screens.py", "{ds}"], "rules": ["scripts/rules.py", "{ds}"], "ocr": ["scripts/ocr.py", "{ds}"],
+STEPS = {"load": ["scripts/load_clickhouse.py", "{ds}"], "screens": ["scripts/screens.py", "{ds}"], "rules": ["scripts/rules.py", "{ds}"], "ocr": ["scripts/ocr.py", "{ds}"],
          "confirm": ["scripts/ocr.py", "{ds}", "--confirm"], "review": ["scripts/review.py", "{ds}"], "standards": ["scripts/standards.py"]}
 PATTERNS = [("payroll", "Payroll", ("S4", "S4b", "S5"), ("PAY",)), ("payees", "Payees & approvals", ("S3", "S11b"), ("WIR", "AUTH")),
             ("suppliers", "Supplier links", ("S8", "S1b"), ("SUP",)), ("duplicates", "Paid twice & splits", ("S1", "S14"), ("AP",)),
@@ -73,6 +73,7 @@ def state(ds):
     import twofa
     return {
         "ds": ds,
+        "loaded": jload(D / "loaded.json", None),
         "plan": plan,
         "findings": sorted(findings, key=level),
         "review": review,

@@ -2,7 +2,7 @@
 
 Usage: python scripts/load_clickhouse.py practice|final     (safe to re-run: tables are rebuilt)
 """
-import csv, io, re, sys, urllib.request, zipfile
+import csv, io, json, re, sys, time, urllib.request, zipfile
 from pathlib import Path
 from ch import query
 
@@ -40,6 +40,9 @@ s = query(f"SELECT count() AS n, uniqExact(entry) AS e, min(posting_date) AS lo,
           f"sum(debit) = sum(credit) AS ok FROM {ds}.ledger")[0]
 print(f"ledger: {s['n']:,} lines, {s['e']:,} entries, {s['lo']} .. {s['hi']}, balanced={bool(s['ok'])}")
 assert s["ok"], "debits != credits: ledger load is wrong"
+(Path(__file__).resolve().parent.parent / "data" / ds).mkdir(parents=True, exist_ok=True)
+(Path(__file__).resolve().parent.parent / "data" / ds / "loaded.json").write_text(json.dumps(  # what the UI shows for step 1
+    {"lines": s["n"], "entries": s["e"], "from": s["lo"], "to": s["hi"], "balanced": bool(s["ok"]), "at": time.strftime("%Y-%m-%d %H:%M")}))
 
 # Records: every CSV is metadata lines, a blank line, then the table (index.csv has no metadata).
 # All columns are stored as String; cast in queries.
