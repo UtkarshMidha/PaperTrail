@@ -2,9 +2,9 @@
 
 > Who cooked the books? Follow the paper trail.
 
-**Built by [Utkarsh Midha (@UtkarshMidha)](https://github.com/UtkarshMidha), [Nodirbek Saidov (@NodrrS)](https://github.com/NodrrS), [Karthikeyan Rajendran (@krkzero9)](https://github.com/krkzero9) and [Bhuvanesh Samidurai (@Bhuvanesh-samidurai)](https://github.com/Bhuvanesh-samidurai)** · 🏛️ **Big Berlin Hack, Cortea track "Audit Clue: Who Cooked the Books?"** (28–29 November 2026)
+**Built by [Utkarsh Midha (@UtkarshMidha)](https://github.com/UtkarshMidha)** · 🏛️ **Big Berlin Hack, Cortea track "Audit Clue: Who Cooked the Books?"** (28–29 November 2026)
 
-**[🎬 Demo video](docs/media/demo.mp4)** · **[📸 Walkthrough](#-walkthrough)** · **[📚 Rule catalog](RULES.md)** · **[🛠️ Setup and runbook](SETUP.md)**
+**[🎬 Demo video](#-demo-video)** · **[📸 Walkthrough](#-walkthrough)** · **[📚 Rule catalog](RULES.md)** · **[🛠️ Setup and runbook](SETUP.md)**
 
 ## 💭 Imagine this
 
@@ -29,7 +29,9 @@ claim opens to its ledger entry and source document.
 
 ## 🎬 Demo video
 
-**[▶ Watch the full demo (docs/media/demo.mp4, 1:23, no audio)](docs/media/demo.mp4)**: overview, request plan, case evidence chain, accusation drafts and per-step costs.
+https://github.com/user-attachments/assets/9a136f26-b2ac-41d4-a938-6affe546b552
+
+*1:23, no audio: overview, request plan, case evidence chain, accusation drafts and per-step costs · [download (docs/media/demo.mp4)](docs/media/demo.mp4)*
 
 ## 📊 Results
 
@@ -42,7 +44,7 @@ Cortea scores two things: the right people, each proven with entries and documen
 
 - On practice the rule engine's RED output is exactly the 6 confirmed culprits and nobody else, also after about 1,300 extra entries were fetched to try to break it.
 - Gemini Flash-Lite read 89 of 89 practice scans exactly; on the final only 3 of 20 scans needed a second read, because only scans a RED finding depends on get one.
-- Honest record: during the practice round two early pattern-only accusations by teammates were wrong. Both patterns are now GREEN look-alike rules (W3, E3), and the engine refuses to accuse on a pattern alone.
+- Honest record: during the practice round two early pattern-only accusations were wrong. Both patterns are now GREEN look-alike rules (W3, E3), and the engine refuses to accuse on a pattern alone.
 
 Details per rule and per check: [`RULES.md`](RULES.md).
 
@@ -162,6 +164,5 @@ python server.py --selftest      # state, path traversal, id validation, passwor
 ## 📜 Provenance
 
 Built in one weekend at **Big Berlin Hack**, 28–29 November 2026, for the **Cortea** track "Audit Clue: Who Cooked
-the Books?", by **[Utkarsh Midha](https://github.com/UtkarshMidha)**, **[Nodirbek Saidov](https://github.com/NodrrS)**,
-**[Karthikeyan Rajendran](https://github.com/krkzero9)** and **[Bhuvanesh Samidurai](https://github.com/Bhuvanesh-samidurai)**.
+the Books?", by **[Utkarsh Midha](https://github.com/UtkarshMidha)**.
 All companies, people and records are invented by the challenge.
