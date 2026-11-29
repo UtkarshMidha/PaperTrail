@@ -377,7 +377,8 @@ order = {"RED": 0, "AMBER": 1, "GREEN": 2}
 by_person = defaultdict(list)
 for f in findings:
     by_person[f[0]].append(f)
-ranked = sorted(by_person.items(), key=lambda kv: (min(order[x[1]] for x in kv[1]), -sum(x[1] == "RED" for x in kv[1])))
+ranked = sorted(((p, fs) for p, fs in by_person.items() if p and p != "None recorded"),  # an empty 'entered by' is not a person
+                key=lambda kv: (min(order[x[1]] for x in kv[1]), -sum(x[1] == "RED" for x in kv[1])))
 # machine-readable verdicts for a harness / UI: person -> findings with the documents that support each
 (D / "findings.json").write_text(json.dumps([{"person": p, "title": by_name.get(p, {}).get("Title", "not an employee"),
     "findings": [{"level": lvl, "rule": rule, "entry": ref, "fact": text, "documents": ds_} for _, lvl, rule, ref, text, ds_ in fs]}

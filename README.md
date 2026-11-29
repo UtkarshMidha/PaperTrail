@@ -7,6 +7,16 @@ Finds the people behind the fraud, proves it with cited documents, and spends as
 - **[PLAYBOOK.md](PLAYBOOK.md)** — the final-day runbook and unit plan
 - This README — setup, secrets, ClickHouse, and exactly what to run tomorrow
 
+## Launch the UI
+
+```powershell
+python server.py          # -> open http://localhost:8765  (Overview, Plan, Cases, Accuse, Pipeline)
+```
+
+The built app is committed in `ui/dist`, so no Node is needed to run it. To change the UI: `cd ui`, then
+`aikido-npm install` (or `npm install`), `npm run dev` for live reload on http://localhost:5173 (with `python server.py`
+running for the API), and `npm run build` when done. The server binds to localhost only: the UI can spend units.
+
 ## How it works
 
 ```mermaid
@@ -140,7 +150,7 @@ python scripts/ocr.py final                                      # scanned docum
 python scripts/rules.py final                                    # RED / AMBER / GREEN per person -> also data/final/findings.json
 python scripts/ocr.py final --confirm                            # second opinion only for scans behind a RED
 python scripts/review.py final                                   # Gemini veto + accusation drafts in data/final/accusations/
-python -m streamlit run app.py                                   # the auditor UI (Overview, Plan, Cases, Accuse, Screens)
+python server.py                                                 # the auditor UI -> http://localhost:8765 (React; Streamlit fallback: app.py)
 python scripts/links.py final                                    # employee <-> supplier/payee links (addresses, households, accounts)
 python scripts/actions.py final                                  # change-log actions vs access rights
 python scripts/show.py final GJ-2025-0001234 -k purchase_order,goods_receipt   # read an entry's documents
@@ -176,7 +186,8 @@ the same entry twice, accuse on a pattern alone (thresholds, volume, self-approv
 | `scripts/ocr.py <ds> [--confirm] [--eval model]` | scans read once by the cheapest model; `--confirm` = second opinion for scans behind a RED → `data/<ds>/ocr/` | 0 |
 | `scripts/review.py <ds> [--person] [--all-amber]` | Gemini veto on RED cases (innocent explanation?), case value, accusation drafts | 0 |
 | `scripts/llm.py` / `twofa.py` / `standards.py` | Gemini routing + run log / Vonage Verify / Tavily standards lookup | 0 |
-| `app.py` | auditor UI: `python -m streamlit run app.py` | 0 (requests only on click) |
+| `server.py` + `ui/` | auditor UI (React + Framer Motion): `python server.py` → http://localhost:8765; self-check `python server.py --selftest` | 0 (requests only on click) |
+| `app.py` | fallback UI: `python -m streamlit run app.py --server.address localhost` | 0 (requests only on click) |
 | `scripts/rules.py <ds> [--person "Name"]` | rule engine over cached documents | 0 |
 | `scripts/links.py <ds>` | links between employees and outside parties | 0 |
 | `scripts/actions.py <ds>` | change-log census vs access rights | 0 |
