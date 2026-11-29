@@ -14,6 +14,7 @@ from pathlib import Path
 from llm import ROUTES, generate, image_part
 
 ROOT = Path(__file__).resolve().parent.parent
+DATA = ROOT / os.environ.get("PT_DATA", "data")  # PT_DATA=data_demo keeps exploration apart from the scored cache
 PROMPT = ("Transcribe this document exactly as plain text. One line per field as 'Label | Value' (for example 'Receipt No. | R123', "
           "'Total | USD 12.34'). Table rows: one line per row, cells separated by ' | '. Copy every number, date and currency code exactly "
           "as printed; do not compute, correct or summarise anything. Output only the transcription.")
@@ -31,7 +32,7 @@ def images(path):
 
 
 def first_read(ds, did, path):
-    out = ROOT / "data" / ds / "ocr"
+    out = DATA / ds / "ocr"
     a = generate(ds, SMALL, images(path) + [{"text": PROMPT}], "ocr", did)
     if not amounts(a):
         (out / f"{did}.disagree.txt").write_text(f"=== {SMALL} (no amounts found)\n{a}\n", encoding="utf-8")
@@ -41,7 +42,7 @@ def first_read(ds, did, path):
 
 
 def confirm(ds, did, path):
-    out = ROOT / "data" / ds / "ocr"
+    out = DATA / ds / "ocr"
     f = out / f"{did}.txt"
     first = f.read_text(encoding="utf-8").split("\n", 1)[1]
     parts = images(path) + [{"text": PROMPT}]
@@ -62,7 +63,7 @@ def confirm(ds, did, path):
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     ds, args = sys.argv[1], sys.argv[2:]
-    D = ROOT / "data" / ds
+    D = DATA / ds
     (D / "ocr").mkdir(exist_ok=True)
     src = lambda did: next((D / "docs").glob(f"{did}.*"), None)
     pool = ThreadPoolExecutor(int(os.environ.get("OCR_WORKERS", "12")))  # measured: 89 scans in 13 s, no 429s

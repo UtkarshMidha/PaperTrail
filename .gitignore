@@ -12,3 +12,5 @@ data/*/runlog.jsonl
 data/*/review.json
 data/*/accusations/*_*_*.json
 ui/node_modules/
+demotoken.txt
+data_demo/

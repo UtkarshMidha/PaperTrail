@@ -4,14 +4,15 @@ Usage: python scripts/actions.py <practice|final> [--all]
 Prints, per (record type, field), who did it and how often; then every action done by someone whose role has
 no access right covering it, and supplier onboardings / approvals recorded on someone else's behalf.
 """
-import csv, json, re, sys
+import os, csv, json, re, sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
 sys.stdout.reconfigure(encoding="utf-8")
 ROOT = Path(__file__).resolve().parent.parent
+DATA = ROOT / os.environ.get("PT_DATA", "data")  # PT_DATA=data_demo keeps exploration apart from the scored cache
 ds = sys.argv[1]
-RECS = ROOT / "data" / ds / "records"
+RECS = DATA / ds / "records"
 
 
 def table(path):
@@ -44,13 +45,13 @@ NEEDS = {
 }
 
 docs = {}
-for p in (ROOT / "data" / ds / "pbc").glob("*.json"):
+for p in (DATA / ds / "pbc").glob("*.json"):
     for d in json.loads(p.read_text())["documents"]:
         docs[d["document_id"]] = d["filename"]
 
 actions, onboard = [], []
 for did, fn in docs.items():
-    f = ROOT / "data" / ds / "docs_text" / f"{did}.txt"
+    f = DATA / ds / "docs_text" / f"{did}.txt"
     if not f.exists():
         continue
     t = f.read_text(encoding="utf-8")

@@ -12,6 +12,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+DATA = ROOT / os.environ.get("PT_DATA", "data")  # PT_DATA=data_demo keeps exploration apart from the scored cache
 ROUTES = {"ocr": ("gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3.1-pro-preview"),  # pinned (the -latest aliases resolve here today)
           "extract": ("gemini-3.8-flash",), "review": ("gemini-3.8-flash", "gemini-3.1-pro-preview")}
 THINK = {"ocr": "low", "ocr-tiebreak": "low", "ocr-eval": "low"}  # transcription needs no reasoning; review keeps the model default
@@ -37,7 +38,7 @@ def _key():
 def log(ds, **row):
     """Append one event (a PBC unit or a model call) to data/<ds>/runlog.jsonl."""
     row = {"at": datetime.now(timezone.utc).isoformat(timespec="seconds"), **row}
-    with (ROOT / "data" / ds / "runlog.jsonl").open("a", encoding="utf-8") as f:
+    with (DATA / ds / "runlog.jsonl").open("a", encoding="utf-8") as f:
         f.write(json.dumps(row) + "\n")
 
 

@@ -6,14 +6,15 @@ just the cited documents against the look-alike list, finds no innocent explanat
 identifiers. If the cheap model disagrees with the rules, the larger model decides once; a hold always wins.
 Writes data/<ds>/review.json and data/<ds>/accusations/<name>.json (review those, then accuse.py).
 """
-import csv, json, re, sys
+import os, csv, json, re, sys
 from pathlib import Path
 from llm import ROUTES, generate
 
 sys.stdout.reconfigure(encoding="utf-8")
 ROOT = Path(__file__).resolve().parent.parent
+DATA = ROOT / os.environ.get("PT_DATA", "data")  # PT_DATA=data_demo keeps exploration apart from the scored cache
 ds = sys.argv[1]
-D = ROOT / "data" / ds
+D = DATA / ds
 ONLY = sys.argv[sys.argv.index("--person") + 1] if "--person" in sys.argv else None
 LOOKALIKES = """Innocent look-alikes and traps (if one applies, the verdict is hold):
 - interest declared in the disclosures register; receivables assigned to a factor; co-resident employees sharing an account
@@ -49,6 +50,8 @@ def doc_text(did, keys=(), limit=1600):
 
 
 # the cached evidence: entry -> [(document_id, filename)]; act documents are those whose ID field names the person
+# rules that tie money (or a bonus) to the person or their household; RULES.md section 10 requires one of these
+MONEY_TRAIL = {"PAY1", "PAY2", "WIR1", "WIR5", "SUP1", "SUP2", "SUP7", "EXP2", "EXP6", "SA2", "CAP1", "K1"}
 ACT_KINDS = ("entry_change_history", "purchase_order", "goods_receipt", "payee_setup", "journal_voucher", "approval_record",
              "claim_form", "expense_claims_list", "vendor_change_history", "wire_instruction", "sales_order", "stock_count_sheet",
              "ap_voucher", "bank_change_history")
@@ -101,27 +104,49 @@ for p in people:
     accts = sorted({a for f in red for a in re.findall(r"ACCT-\d+", f["fact"])})
     hits = scheme(pid, accts) if accts else {}
     own = [did for e, docs in CACHE.items() for did, fn in docs if fn.startswith("personnel_file") and f"-{pid}." in fn][:1]
-    cited = list(dict.fromkeys([d for f in red + [f for f in fs if f["level"] == "AMBER"] for d in f["documents"] if d]
-                               + [d for ds_ in hits.values() for d in ds_] + own))[:20]
+    # the act itself lives in the cited entries' own paperwork (orders, dispatch, vouchers, correspondence, change logs)
+    act = [did for e in sorted({f["entry"] for f in red}) for did, fn in CACHE.get(e, [])
+           if fn.startswith(("sales_order", "dispatch_record", "journal_voucher", "entry_correspondence", "entry_change_history", "stock_count_sheet"))
+           and (name in full_text(did) or pid in full_text(did) or not fn.startswith(("sales_order", "journal_voucher")))]
+    cited = list(dict.fromkeys([d for f in red for d in f["documents"] if d] + act[:8] + [d for ds_ in hits.values() for d in ds_] + own
+                               + [d for f in fs if f["level"] == "AMBER" for d in f["documents"] if d]))
+    cited = sorted(cited, key=lambda d: not (name in full_text(d) or (pid and pid in full_text(d))))[:20]  # documents naming the person first
     entries = sorted({f["entry"] for f in red + [f for f in fs if f["level"] == "AMBER"] if re.match(r"GJ-\d{4}-\d+$", f["entry"] or "")} | set(hits))
     addrs = {a for f in fs for a in re.findall(r"\d{2,5} [A-Z][a-z]+ (?:Road|Lane|Avenue|Street|Plaza|Way|Drive|Court|Square|Place)", f["fact"])}
     keys = [name, pid, *accts, *addrs, *{f["entry"] for f in fs}]
     pack = "\n\n".join(f"[{did}]\n{doc_text(did, keys)}" for did in cited)
     facts = "\n".join(f"- {f['level']} {f['rule']} | {f['entry']} | {f['fact']} | docs {','.join(f['documents'])}" for f in fs)
+    policy = ""  # the written policy a 'books made to look better' rule enforces (free records zip; cite it by path)
+    for pre, code in (("CAP", "POL-CAP"), ("K1", "POL-STK"), ("SA", "POL-REV")):
+        pf = next((D / "records").rglob(f"{code}.*"), None) if any(f["rule"].startswith(pre) for f in red) else None
+        if pf:
+            from doctext import text as rtext
+            policy += f"\n[records zip: {pf.relative_to(D / 'records').as_posix()}]\n" + " ".join(rtext(pf).split())[:1500]
     prompt = (f"You are checking a fraud case against an employee before an auditor accuses them.\nPerson: {name} ({p['title']})\n"
-              f"Findings from deterministic rules:\n{facts}\n\n{LOOKALIKES}\n\n{STANDARD}\n\nCited documents:\n{pack}\n\n"
+              f"Findings from deterministic rules:\n{facts}\n\n{LOOKALIKES}\n\n{STANDARD}\n\n"
+              + (f"Company policy from the records zip:{policy}\n\n" if policy else "") + f"Cited documents:\n{pack}\n\n"
               "Decide from these documents only. 'reasoning': 300-1500 characters for the judges, naming the document IDs and "
               "saying why the innocent explanations fail (or, if hold, what is missing).")
     small, big = ROUTES["review"]
     v = generate(ds, small, [{"text": prompt}], "review", name, SCHEMA)
     model = small
-    if bool(red) != (v["verdict"] == "accuse"):  # conflict between rules and the cheap model: the larger model decides once
-        v, model = generate(ds, big, [{"text": prompt}], "review-escalate", name, SCHEMA), big
+    if bool(red) != (v["verdict"] == "accuse"):  # conflict between rules and the cheap model: the larger model looks once
+        v2 = generate(ds, big, [{"text": prompt}], "review-escalate", name, SCHEMA)
+        v, model = (v2, big) if ds != "final" or v2["verdict"] != "accuse" else ({**v2, "verdict": "hold", "missing": "models disagree: " + v.get("missing", "")}, big)  # on the final a hold always wins
+    if ds == "final" and model == small and v["verdict"] == "accuse" and red:  # second key at the irreversible decision
+        v2 = generate(ds, big, [{"text": prompt}], "review-confirm", name, SCHEMA)
+        if v2["verdict"] != "accuse" or v2["innocent_explanation_found"]:
+            v, model = v2, big  # the stricter verdict wins
+        else:
+            model = f"{small} + {big}"
     value, basis = case_value(red + [{"entry": e, "fact": ""} for e in entries] if not any("claimed" in f["fact"] for f in red) else red)
     unconfirmed = [d for d in cited if (D / "ocr" / f"{d}.txt").exists() and "single read" in (D / "ocr" / f"{d}.txt").read_text(encoding="utf-8")[:80]]
     if unconfirmed:  # a verdict may not rest on one model's reading of a scan: run ocr.py --confirm first
         v["missing"] = f"unconfirmed scans {unconfirmed[:3]}: run ocr.py {ds} --confirm"
-    ready = (bool(red) and v["verdict"] == "accuse" and not v["innocent_explanation_found"] and v["person_acted"]
+    money_trail = any(f["rule"].split()[0] in MONEY_TRAIL for f in red)  # an act alone (e.g. a recorded approval) is never enough
+    if red and not money_trail:
+        v["missing"] = "no money-trail rule: the act alone (" + ", ".join(sorted({f['rule'].split()[0] for f in red})) + ") is not accusation-grade"
+    ready = (bool(red) and money_trail and v["verdict"] == "accuse" and not v["innocent_explanation_found"] and v["person_acted"]
              and len(v["identifiers"]) >= 2 and not unconfirmed)
     row = {"person": name, "title": p["title"], "red": len(red), "model": model, "ready": ready, "value": value, "value_basis": basis,
            "entries": entries, "documents": cited, **v}
@@ -132,6 +157,10 @@ for p in people:
         if not f.exists():  # never overwrite a draft a person may have edited
             f.write_text(json.dumps(acc, indent=1), encoding="utf-8")
         row["draft"] = str(f.relative_to(ROOT))
+    else:  # no longer accuse-ready: park any earlier draft so nobody files it by mistake
+        f = D / "accusations" / f"{re.sub('[^a-z]+', '_', name.lower()).strip('_')}.json"
+        if f.exists():
+            f.replace(f.with_suffix(".held"))
     out.append(row)
     print(f"{'READY' if ready else 'hold '} {name:24s} RED {len(red):2d} value {value:>12,.2f} [{model}] "
           f"{'innocent: ' + v.get('innocent_explanation', '') if v['innocent_explanation_found'] else v.get('missing', '')[:90]}")

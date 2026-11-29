@@ -4,15 +4,16 @@ Usage: python scripts/rules.py <practice|final> [--person "Name"]
 Parses every cached document into structured records, applies the rules in RULES.md, prints findings grouped by
 implicated person (RED = accusation-grade fact, AMBER = lead, GREEN = known look-alike that clears).
 """
-import csv, json, re, sys
+import os, csv, json, re, sys
 from collections import defaultdict
 from pathlib import Path
 
 sys.stdout.reconfigure(encoding="utf-8")
 ROOT = Path(__file__).resolve().parent.parent
+DATA = ROOT / os.environ.get("PT_DATA", "data")  # PT_DATA=data_demo keeps exploration apart from the scored cache
 ds = sys.argv[1]
 ONLY_PERSON = sys.argv[sys.argv.index("--person") + 1] if "--person" in sys.argv else None
-D = ROOT / "data" / ds
+D = DATA / ds
 NAME = re.compile(r"\b([A-Z][a-z]+ [A-Z]\. [A-Z][a-z]+)\b")
 ADDR = re.compile(r"\b(\d{2,5} [A-Z][a-z]+ (?:Road|Lane|Avenue|Street|Plaza|Way|Drive|Court|Square|Place)(?:; ?[A-Z][a-z]+(?: [A-Z][a-z]+)*)?)")
 norm = lambda a: re.sub(r"\s+", " ", (a or "").replace(";", "; ")).strip().lower()

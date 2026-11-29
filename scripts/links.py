@@ -7,20 +7,21 @@ registered address), payee setup records, bank-details-on-file records, vendor m
 Prints every overlap: an outside party whose owner/officer/address/account matches an employee or a member of
 an employee's household.
 """
-import csv, io, json, re, sys
+import os, csv, io, json, re, sys
 from collections import defaultdict
 from pathlib import Path
 
 sys.stdout.reconfigure(encoding="utf-8")
 ROOT = Path(__file__).resolve().parent.parent
+DATA = ROOT / os.environ.get("PT_DATA", "data")  # PT_DATA=data_demo keeps exploration apart from the scored cache
 ds = sys.argv[1]
-TXT = ROOT / "data" / ds / "docs_text"
+TXT = DATA / ds / "docs_text"
 NAME = re.compile(r"\b([A-Z][a-z]+ [A-Z]\. [A-Z][a-z]+)\b")
 ADDR = re.compile(r"\b(\d{2,5} [A-Z][a-z]+ (?:Road|Lane|Avenue|Street|Plaza|Way|Drive|Court|Square|Place)(?:; ?[A-Z][a-z]+(?: [A-Z][a-z]+)*)?)")
 norm = lambda a: re.sub(r"\s+", " ", a.replace(";", "; ")).strip().lower()
 
 docs = {}  # document_id -> filename
-for p in (ROOT / "data" / ds / "pbc").glob("*.json"):
+for p in (DATA / ds / "pbc").glob("*.json"):
     for d in json.loads(p.read_text())["documents"]:
         docs[d["document_id"]] = d["filename"]
 
@@ -30,7 +31,7 @@ def field(t, label):
     return m.group(1).strip() if m else ""
 
 
-_lines = (ROOT / "data" / ds / "records" / "company" / "staff-directory.csv").read_text(encoding="utf-8-sig").splitlines()
+_lines = (DATA / ds / "records" / "company" / "staff-directory.csv").read_text(encoding="utf-8-sig").splitlines()
 _start = next(i for i, l in enumerate(_lines) if not l.strip()) + 1
 staff = {r["Name"]: {"person_id": r["Person ID"], "title": r["Title"], "emp_no": r["Employee no"]}
          for r in csv.DictReader(_lines[_start:])}

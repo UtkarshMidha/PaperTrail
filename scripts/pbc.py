@@ -6,16 +6,17 @@ Usage: python scripts/pbc.py <practice|final> <ENTRY> [<ENTRY> ...]     (or --fi
 Cache layout under data/<ds>/:  pbc/<ENTRY>.json (document list per entry), docs/<document_id>.<ext>,
 docs_text/<document_id>.txt. The team token is read from ./teamtoken.txt.
 """
-import hashlib, http.client, json, sys, time, urllib.error, urllib.request
+import os, hashlib, http.client, json, sys, time, urllib.error, urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+DATA = ROOT / os.environ.get("PT_DATA", "data")  # PT_DATA=data_demo keeps exploration apart from the scored cache
 BASE = "https://audit-clue.exe.xyz"
 EXT = {"application/pdf": ".pdf", "image/jpeg": ".jpg", "image/png": ".png", "text/html": ".html", "text/csv": ".csv"}
 
 
 def _req(method, path, body=None, key=None, raw=False):
-    token = (ROOT / "teamtoken.txt").read_text().strip()
+    token = (ROOT / os.environ.get("PT_TOKEN", "teamtoken.txt")).read_text().strip()
     for attempt in range(6):
         req = urllib.request.Request(BASE + path, method=method, data=None if body is None else json.dumps(body).encode())
         req.add_header("Authorization", f"Bearer {token}")
@@ -39,7 +40,7 @@ def _req(method, path, body=None, key=None, raw=False):
 
 
 def fetch(ds, entries, group=1):  # one ID per request: same units, exact entry->document mapping
-    pbc_dir, doc_dir, txt_dir = (ROOT / "data" / ds / d for d in ("pbc", "docs", "docs_text"))
+    pbc_dir, doc_dir, txt_dir = (DATA / ds / d for d in ("pbc", "docs", "docs_text"))
     for d in (pbc_dir, doc_dir, txt_dir):
         d.mkdir(parents=True, exist_ok=True)
     todo = [e for e in dict.fromkeys(entries) if not (pbc_dir / f"{e}.json").exists()]
@@ -73,9 +74,9 @@ def sync_docs(ds, entries=None):
     """Download and extract every document referenced by the cache that is not on disk yet (downloads are free)."""
     sys.path.insert(0, str(ROOT / "scripts"))
     from doctext import text
-    doc_dir, txt_dir = ROOT / "data" / ds / "docs", ROOT / "data" / ds / "docs_text"
+    doc_dir, txt_dir = DATA / ds / "docs", DATA / ds / "docs_text"
     seen = {}
-    pick = [ROOT / "data" / ds / "pbc" / f"{e}.json" for e in entries] if entries else (ROOT / "data" / ds / "pbc").glob("*.json")
+    pick = [DATA / ds / "pbc" / f"{e}.json" for e in entries] if entries else (DATA / ds / "pbc").glob("*.json")
     for p in pick:
         for d in json.loads(p.read_text())["documents"]:
             if ONLY is None or d["filename"].split("-")[0] in ONLY:
@@ -101,7 +102,7 @@ def index(ds):
     """(Re)build <ds>.docs and <ds>.pbc_map in ClickHouse from the local cache."""
     sys.path.insert(0, str(ROOT / "scripts"))
     from ch import query
-    pbc_dir, txt_dir = ROOT / "data" / ds / "pbc", ROOT / "data" / ds / "docs_text"
+    pbc_dir, txt_dir = DATA / ds / "pbc", DATA / ds / "docs_text"
     rows, maps = {}, []
     for p in pbc_dir.glob("*.json"):
         j = json.loads(p.read_text())
@@ -138,7 +139,7 @@ if __name__ == "__main__":
         import lxml, pymupdf  # noqa: F401
     except ImportError as e:
         sys.exit(f"{e.name} is missing in {sys.executable}. Run: \"{sys.executable}\" -m pip install -r requirements.txt  (no units were spent)")
-    pf = ROOT / "data" / ds / "plan.csv"
+    pf = DATA / ds / "plan.csv"
     if pf.exists():
         import csv
         WHY.update({r["entry"]: f"{r['screen']} {r['rules']}" for r in csv.DictReader(pf.open(encoding="utf-8"))})
@@ -158,7 +159,7 @@ if __name__ == "__main__":
             args = Path(args[1]).read_text().split()
         elif args[:1] == ["--plan"]:  # --plan N: every entry of data/<ds>/plan.csv (screens.py) with priority <= N
             import csv
-            plan = list(csv.DictReader((ROOT / "data" / ds / "plan.csv").open(encoding="utf-8")))
+            plan = list(csv.DictReader((DATA / ds / "plan.csv").open(encoding="utf-8")))
             n = int(args[1])
             args = [r["entry"] for r in plan if int(r["priority"]) <= n]
             print(f"plan priority <= {n}: {len(args)} entries")
