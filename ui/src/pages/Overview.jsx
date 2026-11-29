@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import { CountUp, Panel, Radar, Ring, VerdictPill, money } from '../ui'
+import { quick, CountUp, Panel, Radar, Ring, VerdictPill, money } from '../ui'
 
 const SCHEME = [['PAY', 'Ghost employees'], ['SUP', 'Supplier payments'], ['WIR', 'Payee payments'], ['AP', 'Paid twice'], ['EXP', 'Expense claims'],
   ['SA', 'Year-end sales'], ['CAP', 'Capitalisation'], ['K', 'Stock counts']]
@@ -37,7 +37,7 @@ export default function Overview({ data, go }) {
   const leadFindings = lead && findings.find((p) => p.person === lead.person)
   const topRed = leadFindings?.findings.find((f) => f.level === 'RED')
   const c = lead && {
-    person: lead.person, title: lead.title, summary: lead.summary, value: lead.value, basis: lead.value_basis, entries: lead.entries.length,
+    person: lead.person, title: lead.title, summary: quick(lead), value: lead.value, basis: lead.value_basis, entries: lead.entries.length,
     documents: lead.documents.length, rule: topRed?.rule || '', ruleCode: (topRed?.rule || '').split(' ')[0],
   }
   const cleared = counts.cleared

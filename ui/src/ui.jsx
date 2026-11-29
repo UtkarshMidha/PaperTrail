@@ -244,4 +244,7 @@ export function EntryModal({ ds, id, onClose }) {
   )
 }
 
+/** The one-line case summary; until the review writes one, the first sentence of its reasoning. */
+export const quick = (r) => r?.summary || (r?.reasoning || '').split(/(?<=[a-z0-9)]\.)\s+(?=[A-Z])/)[0].slice(0, 280)
+
 export const money = (v) => v.toLocaleString('en-US', { maximumFractionDigits: 0 })

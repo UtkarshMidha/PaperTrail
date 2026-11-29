@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { api } from '../api'
-import { EntryModal, Icon, Panel } from '../ui'
+import { EntryModal, Icon, Panel, quick } from '../ui'
 
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`
 const CHECKS = [
   ['name', 'Name and employee number of one person'],
   ['transaction_ids', '1 to 100 ledger entries that are part of the scheme'],
   ['document', '1 to 20 documents, every one received from the client'],
-  ['reasoning', 'Reasoning of 50 to 4000 characters for the judges'],
+  ['reasoning', 'Reasoning of 50 to 4000 characters'],
 ]
 
 function Check({ ok, text }) {
@@ -71,7 +71,7 @@ export default function Accuse({ data, ds, refresh }) {
               <span style={{ fontWeight: 600 }}>{d.accusation.name}</span>
               {filed.has(d.accusation.name) ? <span className="pill green"><span aria-hidden="true">✓</span>Filed</span> : <span className="pill ghost">Draft</span>}
               <span className="muted" style={{ fontSize: 13 }}>{plural(d.accusation.transaction_ids.length, 'entry', 'entries')}, {plural(d.accusation.document_ids.length, 'document', 'documents')}</span>
-              {data.review[d.accusation.name]?.summary && <span className="draft-summary">{data.review[d.accusation.name].summary}</span>}
+              {quick(data.review[d.accusation.name]) && <span className="draft-summary">{quick(data.review[d.accusation.name])}</span>}
             </button>
           ))}
         </div>
@@ -81,7 +81,7 @@ export default function Accuse({ data, ds, refresh }) {
         <div className="grid">
           <Panel title={`Accuse ${draft.accusation.name}`} explain="The accusation names the person, the ledger entries that are part of what they did, the documents that prove it, and reasoning the judges read. The checklist is the same validation the server runs before sending.">
             <div className="grid" style={{ gap: 14 }}>
-              {data.review[draft.accusation.name]?.summary && <p className="summary"><b>In short:</b> {data.review[draft.accusation.name].summary}</p>}
+              {quick(data.review[draft.accusation.name]) && <p className="summary"><b>In short:</b> {quick(data.review[draft.accusation.name])}</p>}
               <div className="muted">Employee number <span className="mono" style={{ color: 'var(--ink)' }}>{draft.accusation.employee_id}</span></div>
               <div>{draft.accusation.transaction_ids.slice(0, 24).map((e) => <button key={e} className="chip mono link-chip" onClick={() => setEntry(e)} title="Open the ledger entry and its documents">{e}</button>)}
                 {draft.accusation.transaction_ids.length > 24 && <span className="chip">+{draft.accusation.transaction_ids.length - 24} more</span>}</div>

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { api } from '../api'
-import { CountUp, EntryModal, Icon, JobLog, LevelPill, Modal, Panel, Skeleton, VerdictPill, money, useJob } from '../ui'
+import { quick, CountUp, EntryModal, Icon, JobLog, LevelPill, Modal, Panel, Skeleton, VerdictPill, money, useJob } from '../ui'
 
 const FAMILY = [['PAY', 'P payroll ghosts'], ['WIR', 'W payees and approvals'], ['SUP', 'S supplier links'], ['AP', 'A purchase-to-pay'],
   ['EXP', 'E expenses'], ['SA', 'SA sales cut-off'], ['K', 'K stock counts'], ['C', 'C capitalisation'], ['AUTH', 'AUTH authority']]
@@ -107,8 +107,8 @@ export default function Cases({ data, ds, refresh }) {
                   <div>{r.identifiers.map((x) => <span className="chip" key={x}>{x}</span>)}</div>
                   {r.innocent_explanation_found && <p className="err">Innocent explanation: {r.innocent_explanation}</p>}
                   {!r.ready && r.missing && <p className="muted" style={{ margin: 0 }}>Missing: {r.missing}</p>}
-                  {r.summary && <p className="summary"><b>In short:</b> {r.summary}</p>}
-                  <details className="reasoning" open={!r.summary}><summary>Full reasoning for the judges</summary><blockquote>{r.reasoning}</blockquote></details>
+                  {quick(r) && <p className="summary"><b>In short:</b> {quick(r)}</p>}
+                  <details className="reasoning"><summary>Full reasoning</summary><blockquote>{r.reasoning}</blockquote></details>
                 </div>
               ) : <div className="empty">Not reviewed yet. Gemini reviews RED cases automatically; leads can be reviewed on demand.</div>}
             </Panel>

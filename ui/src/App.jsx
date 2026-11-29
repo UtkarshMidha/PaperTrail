@@ -93,7 +93,7 @@ function Workspace({ auth, onSignOut }) {
   return (
     <div className="shell">
       <header className="topbar">
-        <div className="brand"><span className="brand-mark"><Logo /></span>PaperTrail<span className="brand-ctx">Audit Clue · {ds}</span></div>
+        <div className="brand"><span className="brand-mark"><Logo /></span>PaperTrail</div>
         <LayoutGroup>
           <nav className="nav" aria-label="Sections">
             {Object.keys(PAGES).map((p) => (
