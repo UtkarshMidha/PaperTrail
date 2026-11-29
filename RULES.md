@@ -150,10 +150,9 @@ approved, amended, counted, released), not a household or bank link. See §9.
 
 | ID | Level | Rule | Practice |
 |---|---|---|---|
-| K1 | RED | A counted quantity is **raised after the tally** (change log: counted quantity old → new) **using figures supplied by another person** (the message on file that contains the new quantity), **no count sheet or confirmation on file** for the raised part, and that person's **bonus depends on the site's stock result** (bonus plan statement, payout > 0). Accuse the supplier of the figures; the counter who entered them is the trap | implemented (`K1`); final: 1 case, 4 items |
-| K1a | AMBER | Same, but no bonus link to the person who supplied the figures | implemented |
-| K2 | RED | Count gain the **movement records do not support**, or third-party stock counted **without** the holder's written confirmation | method (read the movements) |
-| K3 | GREEN | The change is **explained on file**: unit-of-measure correction ("corrects the book quantity"), or third-party stock with its written confirmation — the stock policy allows both | implemented; final: 4 big gains cleared this way |
+| K1 | RED | Counted quantity **amended after the tally without a reason on file**, raising stock; same person counted/amended repeatedly | final only |
+| K2 | RED | Count gain the **movement records do not support** (no receipt/transfer in), or **customer-owned / third-party stock counted without the holder's written confirmation** | final only |
+| K3 | AMBER | Recount above tolerance missing, or the two tallies differ and the higher one was booked | final only |
 | K4 | AMBER | Losses just under the write-off tolerance, repeatedly at one counter's sites → needs movements proof | practice: all variances < 3 %, spread across counters → GREEN |
 | I1/I2 | — | Practice count vs movement listing tests | rejected (listings omit movement types) |
 
@@ -161,8 +160,7 @@ approved, amended, counted, released), not a household or bank link. See §9.
 
 | ID | Level | Rule | Practice |
 |---|---|---|---|
-| C1 (`CAP1`) | RED | Journals move **services the policy says are expensed** (contractor/professional, maintenance, freight, software, office) into property and equipment; the person **approved them by override, recorded the approval, or prepared and approved them**; and their **profit-plan bonus** for that quarter was paid only because the quarter's result cleared its target by **less than the services capitalised that quarter** (quarter totals free from the ledger, net of moves back). The clerk who posted on instruction is the trap | implemented; final: 2 cases |
-| C1a (`CAP1a`) | AMBER | Same act, bonus not dependent on it | implemented |
+| C1 | RED | Journal moves **services the policy says are expensed** (contractor/professional, maintenance, freight, software) into property and equipment, **no capital request / asset number**, not moved back, repeatedly by one preparer — especially **round amounts at period ends**, self-approved or above the approver's limit | final only |
 | C2 | RED | "Own labour" capitalised **without an approved capital request and signed timesheets** | final only |
 | C3 | GREEN | "Equipment received not invoiced" accrual with an asset number; a transfer later **moved back** ("from property and equipment") = caught | final only |
 | I3 | AMBER | Fixed-asset invoice whose PO items are services | practice: all genuine equipment |
@@ -186,21 +184,9 @@ balance (practice: large headroom) · supplier refunds of duplicates.
    the breach moves a **target** the person benefits from (bonus, covenant, budget) or is repeated by them.
 5. Cite **only the scheme's own entries**; 6–20 documents: the **act**, the **link**, the **who**.
 6. Reasoning names documents (and records-zip paths) and says why the innocent explanation fails.
-7. **A money-trail rule is required**: PAY1, PAY2, W1, W5, S1, S2, S3/SUP7, E1/EXP2, E6, SA2, CAP1 or K1. An act alone
-   (for example W2, an approval recorded in someone else's name, on a payment to a real firm) is never accusation-grade.
-8. **Gemini can only hold a case back.** On the final, both the small and the large model must find no innocent
-   explanation; when they disagree, the hold wins.
 
 **Accuse the person who controls where the money lands, or who made the entry that breaks the policy** — not the
 clerk who keyed it, not the approver whose name someone else recorded.
-
-**Round 2 (follow-ups, `scripts/followups.py`):** after round 1, request the payslip of each person whose **own act**
-shows up on a lead (requested and signed for goods with no stores log, created a record with no hire action, keyed or
-entered a payee account, filed a bank notice, recorded an approval) and whose personnel file is not yet received. One
-unit each settles the household / address / account link. Not needed for bonus-based rules (CAP1, K1, SA2).
-
-**Reading:** documents come in several layouts (tables, key-value lists with dot leaders, PDFs, scans); `doctext.py`
-turns all of them into `Label | Value` lines, so rules never depend on one layout.
 
 Implemented in `scripts/screens.py` (free screens + `plan.csv`), `scripts/rules.py` (document rules → `findings.json`),
 `scripts/actions.py` (change log × access rights), `scripts/links.py` (people ↔ outside parties), `scripts/ocr.py`
