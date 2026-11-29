@@ -215,7 +215,7 @@ for e, m in entry_docs.items():
             party_role[party][req].add("requested the order")
     gr = texts.get("goods_receipt", "")
     if gr and party:
-        rec = pid_name((re.search(r"\n(?:goods|services)\n([^\n]+)", gr) or [0, ""])[1])[0]
+        rec = pid_name(fld(gr, "Accepted by") or fld(gr, "Received by") or (re.search(r"\n(?:goods|services)\n([^\n]+)", gr) or [0, ""])[1])[0]
         nolog = "Stores log entry | Logged by | Bay | Carrier | Site\nNone recorded" in gr and "\ngoods\n" in gr
         if rec:
             party_role[party][rec].add("signed the receipt" + (" (no stores log)" if nolog else ""))
@@ -342,7 +342,7 @@ for e, m in entry_docs.items():
     po = next((docs[d][1] for f, d in m.items() if f.startswith("purchase_order")), "")
     if gr and po and "Stores log entry | Logged by | Bay | Carrier | Site\nNone recorded" in gr and "\ngoods\n" in gr:
         req = " ".join(fld(po, "Requested by").split())
-        rec = (re.search(r"\ngoods\n([^\n]+)", gr) or re.search(r"\nservices\n([^\n]+)", gr) or [0, ""])[1]
+        rec = fld(gr, "Accepted by") or fld(gr, "Received by") or (re.search(r"\ngoods\n([^\n]+)", gr) or re.search(r"\nservices\n([^\n]+)", gr) or [0, ""])[1]
         if req and pid_name(rec)[0] == pid_name(req)[0]:
             F(pid_name(req)[0], "AMBER", "AP2 requester also signed for the goods and stores logged nothing", e, f"requested and received by {req}",
               [m[next(f for f in m if f.startswith('goods_receipt'))]])
@@ -403,6 +403,13 @@ for acct, p in payees.items():
 # early = the rep's last-quarter goods shipped after year end (free, from screens.py -> cutoff.json)
 # shortcut: assumes a quarterly incentive period matching the last fiscal quarter; widen if a statement's period differs
 cutoff = json.loads((D / "cutoff.json").read_text(encoding="utf-8")) if (D / "cutoff.json").exists() else {}
+inv_entry = {}  # customer invoice number -> its sales entry (from received dispatch records)
+for e, m in entry_docs.items():
+    for f, d in m.items():
+        if f.startswith("dispatch_record") and d in docs:
+            n = (re.search(r"\nCustomer invoice,([^\n]+)", docs[d][1]) or [0, ""])[1].strip()
+            if n:
+                inv_entry[n] = e
 for did, fn, t in by_kind["incentive_statement"]:
     rep = (re.search(r"\nEmployee,([^\n]+)", t) or [0, ""])[1].strip()
     rows = csv_rows(t, "Period,Prior year booked")
@@ -412,13 +419,74 @@ for did, fn, t in by_kind["incentive_statement"]:
     target, booked, payout, credited = num("Target"), num("Booked"), num("Payout"), num("Credited after the period")
     early = cutoff.get(rep, {})
     adj = booked - credited - early.get("amount", 0)
+    cred = csv_rows(t, "Period,Invoice,Net amount,Credit note journal")  # the statement lists the invoices credited after the period
+    cite = early.get("entries", []) + [inv_entry[r["Invoice"]] for r in cred if r.get("Invoice") in inv_entry] \
+        + [r["Credit note journal"] for r in cred if (r.get("Credit note journal") or "").startswith("GJ-")]
     if payout > 0 and adj < target and (early.get("amount", 0) or credited):
-        for e in early.get("entries", [])[:30] or [""]:
+        for e in list(dict.fromkeys(cite))[:40] or [""]:
             F(rep, "RED", "SA2 bonus paid although booked revenue minus early-billed and later-credited sales is below target", e,
               f"booked {booked:,.0f} - credited {credited:,.0f} - shipped after year end {early.get('amount', 0):,.0f} = {adj:,.0f} < target {target:,.0f}; payout {payout:,.0f}", [did])
     elif early.get("amount", 0):
         F(rep, "AMBER", "SA1 billed before year end, shipped after (not bonus-critical)", early["entries"][0] if early.get("entries") else "",
           f"{early['amount']:,.0f} shipped after year end; booked {booked:,.0f} vs target {target:,.0f}", [did])
+
+# ---------- CAPITALISATION: CAP1 services moved into property and equipment decided the approver's profit bonus ----------
+# POL-CAP: services are expensed. Quarter totals come free from the ledger (screens.py -> capex.json); the act comes from a
+# received journal voucher (approved by override / approval recorded by them / prepared and approved themselves).
+SERVICES_RX = r"(?i)contractor|professional|maintenance|freight|software|office"
+capex = json.loads((D / "capex.json").read_text(encoding="utf-8")) if (D / "capex.json").exists() else {}
+num = lambda v: float(str(v or "0").replace(",", "") or 0)
+profit_plans, site_plans = defaultdict(dict), defaultdict(dict)  # person -> {period: (target, result, payout, doc)}
+for did, fn, t in by_kind["bonus_plan_statement"]:
+    who = (re.search(r"\nEmployee,([^\n]+)", t) or [0, ""])[1].strip()
+    for r in csv_rows(t, "Plan,Period,Target,"):
+        res_col = next((k for k in r if k.startswith(("Result for the period", "Site's net stock count variance"))), None)
+        if res_col:
+            (profit_plans if res_col.startswith("Result") else site_plans)[who][r["Period"]] = (num(r["Target"]), num(r[res_col]), num(r["Payout"]), did)
+cap_acts = defaultdict(list)  # person -> [(entry, voucher doc)]
+for did, fn, t in by_kind["journal_voucher"]:
+    purpose = (re.search(r"\nPurpose,([^\n]+)", t) or [0, ""])[1]
+    if "to property and equipment" not in purpose or not re.search(SERVICES_RX, purpose):
+        continue
+    g = lambda lab: pid_name((re.search(rf"\n{lab},([^\n]+)", t) or [0, ""])[1])[0]
+    prep, appr, rec, route = g("Prepared by"), g("Approved by"), g("Approval recorded by"), (re.search(r"\nApproval route,([^\n]+)", t) or [0, ""])[1]
+    e = (re.search(r"\nJournal entry,([^\n]+)", t) or [0, ""])[1]
+    for who in {appr if route.strip() == "override" else "", rec, prep if prep and prep == appr else ""} - {""}:
+        cap_acts[who].append((e, did))
+for who, per in profit_plans.items():
+    if who not in cap_acts:
+        continue
+    for q, (target, result, payout, pdid) in sorted(per.items()):
+        c = capex.get(q)
+        if not c or payout <= 0:
+            continue
+        mine = sorted(e for e, v in c["entries"].items() if who in (v["approver"], v["preparer"]))
+        if result - c["services_in"] < target and mine:
+            for e in mine[:40]:
+                F(who, "RED", "CAP1 services moved into property and equipment decided their profit bonus", e,
+                  f"{q}: result {result:,.0f} - services capitalised {c['services_in']:,.0f} = {result - c['services_in']:,.0f} < target {target:,.0f}; payout {payout:,.2f}",
+                  [pdid] + [d for _, d in cap_acts[who]][:4])
+        elif mine:
+            F(who, "AMBER", "CAP1a moved services into property and equipment (bonus not dependent)", mine[0], f"{q}: {len(mine)} transfers", [pdid])
+
+# ---------- STOCK COUNTS: K1 a count raised with figures supplied by someone whose bonus rides on the site's stock result ----------
+for e, m in entry_docs.items():
+    ch = next((docs[d][1] for f, d in m.items() if f.startswith("entry_change_history") and d in docs), "")
+    corr = next((docs[d][1] for f, d in m.items() if f.startswith("entry_correspondence") and d in docs), "")
+    raised = [(it, int(o), int(n)) for it, o, n in re.findall(r"stock_counts,counted_quantity,(\S+): (\d+),\S+: (\d+)", ch) if int(n) > int(o)]
+    msgs = re.split(r"\nFrom: \| ", corr)[1:]
+    for item, old, new in raised:
+        src = next((pid_name(msg.split("\n", 1)[0])[0] for msg in msgs if re.search(rf"{re.escape(item)}\D{{1,3}}{new}\b", msg)), "")
+        explained = re.search(rf"(?i){re.escape(item)}[^\n]*(corrects the book quantity|confirmation \S+ (?:is )?attached)", corr)
+        bonus = next(((p, v) for p, per in site_plans.items() if p == src for v in per.values() if v[2] > 0), None)
+        cdocs = [d for f, d in m.items() if f.startswith(("stock_count_sheet", "entry_change_history", "entry_correspondence"))]
+        if explained:
+            F(src or "unknown", "GREEN", "K3 count change explained on file (unit of measure / third-party confirmation)", e, f"{item}: {old} -> {new}", cdocs)
+        elif src and bonus:
+            F(src, "RED", "K1 count raised with figures they supplied, no count sheet on file, bonus on the site's stock result", e,
+              f"{item}: counted {old} -> {new} on their figures; site stock bonus result {bonus[1][1]:,.0f} vs target {bonus[1][0]:,.0f}, payout {bonus[1][2]:,.2f}", cdocs + [bonus[1][3]])
+        elif src:
+            F(src, "AMBER", "K1a count raised with figures they supplied, no count sheet on file", e, f"{item}: {old} -> {new}", cdocs)
 
 # ---------- output ----------
 order = {"RED": 0, "AMBER": 1, "GREEN": 2}

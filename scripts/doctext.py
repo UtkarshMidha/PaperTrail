@@ -2,7 +2,7 @@
 
 CLI: python scripts/doctext.py <file> [<file> ...]
 """
-import sys
+import re, sys
 from pathlib import Path
 
 
@@ -17,8 +17,14 @@ def text(path):
         for br in root.xpath("//br"):
             br.tail = "\n" + (br.tail or "")
         blocks = []
+        clean = lambda s: " ".join(re.sub(r"\.{2,}", " ", s).split()).rstrip(":").strip()
         for el in root.iter("h1", "h2", "h3", "h4", "p", "li", "tr", "dt", "dd", "div", "td", "th", "caption"):
             if el.tag in ("td", "th", "div") and el.getparent() is not None and el.getparent().tag in ("tr",):
+                continue
+            kids = [c for c in el if isinstance(c.tag, str)]
+            if el.tag == "div" and len(kids) == 2 and " ".join(kids[0].text_content().split()).endswith(":"):
+                # key-value layouts (label element ending in ':' + value element) -> 'Label | Value', like a table row
+                blocks.append(f"{clean(kids[0].text_content())} | {' '.join(kids[1].text_content().split())}")
                 continue
             if el.tag == "tr":
                 cells = [" ".join(c.text_content().split()) for c in el.xpath("./td|./th")]

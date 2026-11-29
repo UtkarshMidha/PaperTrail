@@ -5,7 +5,7 @@ Thresholds come from the company's own records and data (scripts/params.py), nev
 Every screen is a lead list, not proof: RULES.md says what the requested documents must show before anyone is
 accused. If data/<ds>/accusations/*.json exist (practice), the run also reports which known culprits the plan reaches.
 """
-import csv, json, sys
+import csv, json, re, sys
 from pathlib import Path
 from ch import query
 from params import load
@@ -281,6 +281,17 @@ for s in SCREENS:
                 seen.add(e)
                 plan.append({"priority": spec["prio"], "screen": s["id"], "rules": s["rules"], "subject": str(r.get(spec["subject"], ""))[:60],
                              "entry": e, "check": spec["check"]})
+
+# CAP1 in rules.py: services moved into property and equipment per quarter (net of moves back), with preparer/approver
+capex = {}
+for r in query(f"""SELECT entry, any(posting_date) AS d, any(memo) AS m, any(preparer) AS prep, any(approver) AS appr,
+                     round(sumIf(debit, account ILIKE '%FIXED ASSET%') - sumIf(credit, account ILIKE '%FIXED ASSET%'), 2) AS to_ppe
+                   FROM {L} WHERE memo ILIKE '%property and equipment%' GROUP BY entry"""):
+    if re.search(SERVICES, r["m"], re.I) and "own labour" not in r["m"]:
+        c = capex.setdefault(f"{r['d'][:4]}-Q{(int(r['d'][5:7]) - 1) // 3 + 1}", {"services_in": 0.0, "entries": {}})
+        c["services_in"] += float(r["to_ppe"])
+        c["entries"][r["entry"]] = {"preparer": r["prep"], "approver": r["appr"], "amount": float(r["to_ppe"])}
+(ROOT / "data" / ds / "capex.json").write_text(json.dumps(capex), encoding="utf-8")
 
 plan.sort(key=lambda x: x["priority"])
 pf = ROOT / "data" / ds / "plan.csv"
