@@ -41,9 +41,26 @@ priority,screen,rules,subject,entry,check
 1,S4,P1 P2 P3 P4,Idris Y. Northton,GJ-2025-0161040,"personnel_file: record created by, HR hire action?, household; account_holder of the paid account; timesheet hours -> then the creator's payslip"
 1,S4,P1 P2 P3 P4,Tara H. Fenridge,GJ-2025-0160336,"personnel_file: record created by, HR hire action?, household; account_holder of the paid account; timesheet hours -> then the creator's payslip"
 1,S4,P1 P2 P3 P4,Avery B. Halcombe,GJ-2025-0055745,"personnel_file: record created by, HR hire action?, household; account_holder of the paid account; timesheet hours -> then the creator's payslip"
-2,S6,E2,Dev B. Dunson,GJ-2025-0008532,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
+1,S4c,P1 P3,Signe B. Wesby,GJ-2025-0054827,"personnel_file: record created by, HR hire action?, household; account_holder of the paid account -> then the creator's payslip"
+1,S4c,P1 P3,Hannah E. Kesman,GJ-2025-0086758,"personnel_file: record created by, HR hire action?, household; account_holder of the paid account -> then the creator's payslip"
+1,S4c,P1 P3,Nora G. Marlwick,GJ-2025-0124176,"personnel_file: record created by, HR hire action?, household; account_holder of the paid account -> then the creator's payslip"
+1,S4c,P1 P3,Cyrus K. Hartbrook,GJ-2025-0123350,"personnel_file: record created by, HR hire action?, household; account_holder of the paid account -> then the creator's payslip"
+1,S4c,P1 P3,Freya D. Halstead,GJ-2025-0160416,"personnel_file: record created by, HR hire action?, household; account_holder of the paid account -> then the creator's payslip"
+1,S4c,P1 P3,Kofi N. Northfield,GJ-2025-0301267,"personnel_file: record created by, HR hire action?, household; account_holder of the paid account -> then the creator's payslip"
+1,S4c,P1 P3,Amara N. Stanstead,GJ-2025-0340410,"personnel_file: record created by, HR hire action?, household; account_holder of the paid account -> then the creator's payslip"
+1,S4c,P1 P3,Wei G. Blackworth,GJ-2025-0341701,"personnel_file: record created by, HR hire action?, household; account_holder of the paid account -> then the creator's payslip"
 2,S6,E2,Amara M. Ashby,GJ-2025-0013709,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
-2,S6,E2,Nico J. Ashfield,GJ-2025-0012615,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
+2,S6,E2,Amara M. Ashby,GJ-2025-0018602,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
+2,S6,E2,Dev B. Dunson,GJ-2025-0008532,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
+2,S6,E2,Dev B. Dunson,GJ-2025-0011978,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
+2,S6,E2,Bianca P. Fenmore,GJ-2025-0012232,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
+2,S6,E2,Bianca P. Fenmore,GJ-2025-0028060,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
+2,S6,E2,Ganthel the Destroyer,GJ-2025-0050437,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
+2,S6,E2,Ganthel the Destroyer,GJ-2025-0076648,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
+2,S6,E2,Quinn F. Halbrook,GJ-2025-0012529,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
+2,S6,E2,Quinn F. Halbrook,GJ-2025-0015271,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
+2,S6,E2,Grace N. Carrman,GJ-2025-0008902,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
+2,S6,E2,Grace N. Carrman,GJ-2025-0019109,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
 2,S6c,E6,Amara M. Ashby,GJ-2025-0072047,same receipt number / merchant / date on both claims (EXP6)
 2,S6c,E6,Amara M. Ashby,GJ-2025-0267539,same receipt number / merchant / date on both claims (EXP6)
 2,S6c,E6,Amara M. Ashby,GJ-2025-0119579,same receipt number / merchant / date on both claims (EXP6)

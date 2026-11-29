@@ -87,6 +87,19 @@ plan=[dict(when=lambda r: str(r["new_in_year"]) in ("1", "true", "True"), take=4
            check="personnel_file: record created by, HR hire action?, household; account_holder of the paid account; timesheet hours -> then the creator's payslip"),
       dict(when=lambda r: str(r["new_in_year"]) not in ("1", "true", "True"), take=3, prio=4, subject="name", check="pay change: HR action and approver")]),
 
+dict(id="S4c", rules="P1 P3", title="In-year records with no footprint (never prepared or approved anything) and flat pay (no overtime/shift variation): ghost-like",
+sql=f"""WITH p AS {PAYROLL},
+f AS (SELECT min(period) AS p0 FROM p),
+e AS (SELECT emp, min(period) AS first, count() AS slips, stddevPop(gross) / avg(gross) AS cv, argMin(entry, period) AS first_entry
+      FROM p WHERE m NOT LIKE '%final pay%' AND m NOT LIKE '%severance%' GROUP BY emp),
+act AS (SELECT DISTINCT preparer AS name FROM {L} WHERE source != 'Payroll' AND preparer != ''
+        UNION DISTINCT SELECT DISTINCT approver AS name FROM {L} WHERE approver != '')
+SELECT s.name AS name, s.title AS title, e.first AS first, e.slips AS payslips, round(e.cv, 5) AS pay_cv, e.first_entry AS request_this
+FROM e JOIN {STAFF} s ON s.employee_no = e.emp
+WHERE e.first > (SELECT p0 FROM f) AND e.slips >= 2 AND e.cv < 0.001 AND s.name NOT IN (SELECT name FROM act) ORDER BY e.first""",
+plan=[dict(when=lambda r: True, take=80, prio=1, subject="name",
+           check="personnel_file: record created by, HR hire action?, household; account_holder of the paid account -> then the creator's payslip")]),
+
 dict(id="S4b", rules="(threshold check)", title="Distribution of pay / title median (the outlier line should sit in a natural gap)",
 sql=f"""WITH p AS {PAYROLL},
 e AS (SELECT p.emp AS emp, any(s.title) AS title, median(gross) AS g FROM p JOIN {STAFF} s ON s.employee_no = p.emp WHERE m NOT LIKE '%final pay%' AND m NOT LIKE '%severance%' GROUP BY p.emp),
@@ -104,10 +117,11 @@ plan=[dict(when=lambda r: int(r["later_payslips"]) >= 3, take=10, prio=3, subjec
 dict(id="S6", rules="E2", title=f"Expense claims just under the second-approval line ({EXP:g}) WITH cents (receipted) vs whole amounts (allowances = look-alike)",
 sql=f"""WITH c AS {CLAIM}
 SELECT who, count() AS claims, countIf(amt >= {LO * EXP} AND amt < {EXP} AND amt != floor(amt)) AS near_limit_cents,
-       countIf(amt >= {LO * EXP} AND amt < {EXP} AND amt = floor(amt)) AS near_limit_whole,
+       countIf(amt >= {LO * EXP} AND amt < {EXP} AND amt = floor(amt)) AS near_limit_whole, countIf(amt >= {EXP} AND amt < {EXP / LO}) AS just_over,
        arraySlice(arraySort(groupArrayIf(entry, amt >= {LO * EXP} AND amt < {EXP} AND amt != floor(amt))), 1, 5) AS request_these
-FROM c GROUP BY who HAVING near_limit_cents > 0 ORDER BY near_limit_cents DESC, near_limit_cents / claims DESC LIMIT 15""",
-plan=[dict(when=lambda r: int(r["near_limit_cents"]) >= 3, take=3, per=1, prio=2, subject="who",
+FROM c GROUP BY who HAVING near_limit_cents > 0 AND claims >= 10  -- bunching: many just under the line, few just over it
+ORDER BY near_limit_cents / (just_over + 1) DESC, near_limit_cents DESC LIMIT 15""",
+plan=[dict(when=lambda r: int(r["near_limit_cents"]) >= 3, take=6, per=2, prio=2, subject="who",
            check="claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?")]),
 
 dict(id="S6c", rules="E6", title="Same employee claims the same amount to the cent on two different claims (one receipt claimed twice?)",
