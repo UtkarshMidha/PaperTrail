@@ -6,7 +6,7 @@ Usage: python scripts/pbc.py <practice|final> <ENTRY> [<ENTRY> ...]     (or --fi
 Cache layout under data/<ds>/:  pbc/<ENTRY>.json (document list per entry), docs/<document_id>.<ext>,
 docs_text/<document_id>.txt. The team token is read from ./teamtoken.txt.
 """
-import hashlib, json, sys, time, urllib.error, urllib.request
+import hashlib, http.client, json, sys, time, urllib.error, urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -32,6 +32,10 @@ def _req(method, path, body=None, key=None, raw=False):
                 time.sleep(int(e.headers.get("Retry-After") or 2) + 1)
                 continue
             raise RuntimeError(f"{method} {path} -> HTTP {e.code}: {e.read().decode()[:500]}") from None
+        except (urllib.error.URLError, ConnectionError, TimeoutError, http.client.HTTPException):
+            if attempt == 5:  # dropped connection: safe to retry (downloads are reads; paid POSTs carry an Idempotency-Key)
+                raise
+            time.sleep(2 * (attempt + 1))
 
 
 def fetch(ds, entries, group=1):  # one ID per request: same units, exact entry->document mapping
