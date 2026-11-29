@@ -9,7 +9,7 @@ function Chain({ c }) {
     ['What they did', ruleText(c.rule), c.ruleCode],
     ['Ledger entries', c.entries, 'cited in the accusation'],
     ['Documents', c.documents, 'each one received from the client'],
-    ['At stake', `€${money(c.value)}`, c.basis],
+    ['At stake', `$${money(c.value)}`, c.basis],
   ]
   return (
     <div className="chain">

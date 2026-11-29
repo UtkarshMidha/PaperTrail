@@ -23,12 +23,12 @@ of a particular company. Every threshold is read from the company's own records 
 
 | Check | Result |
 |---|---|
-| Accusations filed with these rules | **5, all correct** (cited entries matched 18/18, 7/7, 21/21, 3/3, 11/11) |
-| First-pass request plan (`screens.py` → `plan.csv`) reaches each confirmed culprit | **5 / 5**, for 55 units, with no company-specific value in the code |
-| `rules.py` RED output | exactly the 5 confirmed culprits, **nobody else**, also after ~1,300 extra entries were fetched to try to break it |
+| Practice culprits | **6 of 6 found by the team**; Cortea closed the case (`CASE_CLOSED`). Team record: 6 correct, 2 wrong (early pattern-only) |
+| First-pass request plan (`screens.py` → `plan.csv`) reaches each confirmed culprit | **6 / 6**, for **46 units**, with no company-specific value in the code |
+| `rules.py` RED output | exactly the **6** confirmed culprits, **nobody else**, also after ~1,300 extra entries were fetched to try to break it |
 | Teammate accusations on patterns only | 2, both wrong → GREEN rules W3, E3 |
 | Hypotheses tested and **rejected** (kept as GREEN/look-alike) | related supplier with no transaction role (S6); "invoices that never shipped" (all were service orders, SA5); stock-count variances under the tolerance (K4) |
-| 6th practice culprit | not found; no evidence reached the standard |
+| 6th practice culprit | a GL accountant paid a no-address payee into **her own former payroll account** and approved it herself: rule **W5** (adopted from a teammate's rule bundle) |
 
 ---
 
@@ -43,7 +43,7 @@ principles for electronic books; ISO 27001 = access control).
 | Supplier that belongs to an employee (worked example) | S8, S1b | one fast-paid small goods invoice | S3 + A3 | declared interest (S4); buyer signing for a real supplier | ISA 550, 240 |
 | Invoice paid twice, sometimes to another account | S1 | the later (altered-number) invoice | S1, S2 | voided duplicate, refund, keying-error correction (A2); AP clerk (A1) | ISA 240 ¶A44 |
 | Expense claim above the receipt / same receipt twice | S6, S6c | 2 claims per claimant (+ OCR) | E1, E6 | whole-amount allowances (E3); repaid (E4) | ISA 240, 500 |
-| Supplier nobody can find / bank details of an employee | S3, S11b | one wire per payee | W1, W2 | real firm, address = registry (W3) | ISA 505, 550 |
+| Supplier nobody can find / bank details of an employee | S3, S11b | one wire per payee, then the preparer's payslip | W1, W2, **W5** | real firm, address = registry (W3) | ISA 505, 550 |
 | Someone on payroll who isn't there | S4, S5 | one payslip per outlier | P1, P2 | rehire, leave payout (P5); co-resident staff (P6) | ISA 240, 500 |
 | Purchases split to stay under a limit | S14 | 1 invoice of the cluster | A7 | high-volume supplier with natural amounts near a limit | ISA 240 ¶A45 |
 | Prices that drift up for one supplier | — (needs PO lines) | first and last PO of the item | A8 | contract price index, larger quantities | ISA 520 |
@@ -92,7 +92,10 @@ approved, amended, counted, released), not a household or bank link. See §9.
 | W2 | RED | A person records a journal approval **"approved as" someone else** | ✅ validated |
 | W3 | GREEN | Self-approved / override wires to a payee whose keyed address **=** its registered address, owners unrelated — *the finance manager whose name appears is the trap* | ✅ (teammate accusation was wrong) |
 | W4 | AMBER | Keyed payee address ≠ registered address → find whose address it is (one payslip) | method |
-| W5 | AMBER (free) | Recurring non-supplier payee prepared by **one person only** (normal recurring payees have several preparers). In practice the innocent finance manager had 16 such payees as his job — the documents decide, not the count | ✅ screen found the culprit's payee |
+| W5 | RED | An outside payee is paid into an account that **is or was the employee's own payroll account** (personnel file / bank-change history), and **that employee prepared or approved** the payments | ✅ validated (6th culprit) |
+| W5g | GREEN | Same account link, but the interest is declared | rule |
+| W5a | AMBER | Same account link, employee had no role in the payments | 4 look-alikes |
+| W6 | AMBER (free) | Recurring non-supplier payee prepared by **one person only** (normal recurring payees have several preparers). In practice the innocent finance manager had 16 such payees as his job — the documents decide, not the count | ✅ screen found the culprit's payee |
 | AUTH1 | AMBER (free) | Approval by a role whose authority-matrix limit is 0 (or below the amount) **outside every delegation window** | final only |
 
 ## 3. Suppliers
@@ -130,7 +133,7 @@ approved, amended, counted, released), not a household or bank link. See §9.
 | E3 | GREEN | Whole-amount daily allowances under the line (no receipt required) | ✅ (teammate accusation was wrong) |
 | E4 | GREEN | Mismatch queried and repaid | ✅ |
 | E5 | GREEN | Executive self-approved claims whose receipts match | ✅ |
-| E6 | RED | **Same receipt number** (or same merchant + date + total) attached to two claims of the same person | screen S6c |
+| E6 | RED | **Same receipt number** attached to two claims of the same person | implemented (`EXP6`); none in practice |
 | — | rule of evidence | A scanned receipt counts only when **two models agree on every amount** (`ocr.py`); otherwise view it yourself | — |
 
 ## 6. Sales
@@ -138,7 +141,7 @@ approved, amended, counted, released), not a household or bank link. See §9.
 | ID | Level | Rule | Practice |
 |---|---|---|---|
 | SA1 | AMBER (free) | Goods **billed before year end, shipped after** (shipment's COGS relief dated later), or credited in the month after year end | 1 rep, 2 invoices |
-| SA2 | RED | Rep's incentive statement: **Booked − (own invoices shipped after year end + credited after the period) < Target while Payout > 0**, and the rep (or a release override) caused the early billing | method; practice case not bonus-critical |
+| SA2 | RED | Rep's incentive statement: **Booked − (own invoices shipped after year end + credited after the period) < Target while Payout > 0** | implemented: incentive statement × free early-billing amounts (`cutoff.json` from screen S9a); practice case not bonus-critical (SA1 only) |
 | SA3 | AMBER | Customer receipt paid from an account the company itself pays (round trip). Shared owner alone = GREEN | none |
 | SA4 | GREEN | "Service credit agreed" credit notes; "goods returned" credits with stock back | ✅ |
 | SA5 | GREEN | Invoice with no shipment = **service order** (tested: 32/32 were services) — never evidence alone | ✅ tested |

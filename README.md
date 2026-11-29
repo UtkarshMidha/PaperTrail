@@ -128,7 +128,7 @@ SELECT filename, substring(text, 1, 300) FROM final.docs WHERE text ILIKE '%bank
 
 **Already done Saturday night (free, 0 units):** the final dataset was released early as a free download. It is
 loaded into ClickHouse (`final` database, 1,077,766 lines, balanced), its records are in `data/final/records/`,
-and the screens have run: `data/final/screens.md` and **`data/final/plan.csv`** (107 entries to request, ranked).
+and the screens have run: `data/final/screens.md` and **`data/final/plan.csv`** (93 entries to request, ranked).
 To redo it from scratch (e.g. a teammate's fresh clone):
 
 ```powershell
@@ -210,7 +210,7 @@ PaperTrail/
 │       └── pbc/ docs/ docs_text/ ocr/ findings.json   # PBC cache + derived text (git-ignored, local only)
 │   └── final/
 │       ├── records/              # final company records (committed; free download)
-│       ├── screens.md, plan.csv  # Saturday-night screens and the ranked request plan (107 entries)
+│       ├── screens.md, plan.csv  # Saturday-night screens and the ranked request plan (93 entries)
 │       └── ledger.csv.gz         # 26 MB free download (git-ignored; ClickHouse has it)
 ├── teamtoken.txt                 # git-ignored — you create it
 └── .env                          # git-ignored — you create it

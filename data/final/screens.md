@@ -19,16 +19,16 @@ Parameters (from the company's own records/data): {"expense_second_approval": 50
 
 | supplier | pairs | total | keyed_by | voids_or_corrections | altered_numbers | request_this | first | last |
 |---|---|---|---|---|---|---|---|---|
-| Haviton Actuators LLC | 61 | 323010 | ['Yuki R. Pemmore'] | 0 | ['626366-A', '859287R', '601087-1', '217553-1'] | GJ-2025-0392493 | 2025-01-31 | 2025-12-02 |
-| Merrwood Radiation Electronics LLC | 7 | 63899 | ['Chloe P. Langman'] | 1 | ['A-SI-206984', 'SI-433860/2', 'SI-479095/2', 'SI-476319R'] | GJ-2025-0205774 | 2025-02-04 | 2025-07-01 |
-| Lumland Power Systems Inc | 6 | 30957 | ['Yuki W. Fairman'] | 0 | ['SI-894981/2', 'SI-165032/2', 'SI-648847-A', 'SI-289270-A'] | GJ-2025-0287517 | 2025-03-05 | 2025-09-15 |
-| Merrbrook Power Systems Co | 6 | 18288 | ['Morgan C. Radfield'] | 0 | ['IN598627/2', 'A-IN469025', 'IN945876-A', 'IN250319-1'] | GJ-2025-0351839 | 2025-03-27 | 2025-11-03 |
-| Quixfield Castings Co | 3 | 61028 | ['Emil T. Fairwood'] | 0 | ['464740R', 'R-449097', '182571R'] | GJ-2025-0336152 | 2025-04-17 | 2025-10-23 |
-| Galstone Castings Corp | 2 | 455993 | ['Emil T. Fairwood'] | 0 | ['A-712211', '147612/2'] | GJ-2025-0289726 | 2025-03-24 | 2025-09-16 |
+| Haviton Actuators LLC | 61 | 323010 | ['Yuki R. Pemmore'] | 0 | ['626366-A', '481136R', '980746/2', '335303R'] | GJ-2025-0392493 | 2025-01-31 | 2025-12-02 |
+| Merrwood Radiation Electronics LLC | 7 | 63899 | ['Chloe P. Langman'] | 1 | ['SI-433860/2', 'SI-672781R', 'SI-928950-A', 'SI-476319R'] | GJ-2025-0205774 | 2025-02-04 | 2025-07-01 |
+| Lumland Power Systems Inc | 6 | 30957 | ['Yuki W. Fairman'] | 0 | ['SI-942295R', 'SI-980463-1', 'SI-165032/2', 'SI-648847-A'] | GJ-2025-0287517 | 2025-03-05 | 2025-09-15 |
+| Merrbrook Power Systems Co | 6 | 18288 | ['Morgan C. Radfield'] | 0 | ['IN241680R', 'A-IN469025', 'IN250319-1', 'IN598627/2'] | GJ-2025-0351839 | 2025-03-27 | 2025-11-03 |
+| Quixfield Castings Co | 3 | 61028 | ['Emil T. Fairwood'] | 0 | ['464740R', '182571R', 'R-449097'] | GJ-2025-0336152 | 2025-04-17 | 2025-10-23 |
+| Galstone Castings Corp | 2 | 455993 | ['Emil T. Fairwood'] | 0 | ['147612/2', 'A-712211'] | GJ-2025-0289726 | 2025-03-24 | 2025-09-16 |
 | Holstone Thermal Materials Corp | 2 | 165130 | ['Emil T. Fairwood'] | 1 | ['745111R', '852801-A'] | GJ-2025-0298282 | 2025-07-31 | 2025-09-23 |
-| Quormont Radiation Electronics Co | 2 | 28245 | ['Emil T. Fairwood'] | 0 | ['CR-A234505', 'A265909-1'] | GJ-2025-0081963 | 2025-02-06 | 2025-03-20 |
-| Ostway Bearings Inc | 2 | 13362 | ['Jude D. Keswell'] | 0 | ['A-A430257', 'R-A736011'] | GJ-2025-0232449 | 2025-03-03 | 2025-07-28 |
-| Dorley Legal Services Co | 2 | 6286 | ['Petra C. Marlstead'] | 0 | ['CR-INV-685726', 'R-INV-984406'] | GJ-2025-0145951 | 2025-05-12 | 2025-05-13 |
+| Quormont Radiation Electronics Co | 2 | 28245 | ['Emil T. Fairwood'] | 0 | ['A265909-1', 'CR-A234505'] | GJ-2025-0081963 | 2025-02-06 | 2025-03-20 |
+| Ostway Bearings Inc | 2 | 13362 | ['Jude D. Keswell'] | 0 | ['R-A736011', 'A-A430257'] | GJ-2025-0232449 | 2025-03-03 | 2025-07-28 |
+| Dorley Legal Services Co | 2 | 6286 | ['Petra C. Marlstead'] | 0 | ['R-INV-984406', 'CR-INV-685726'] | GJ-2025-0145951 | 2025-05-12 | 2025-05-13 |
 | Junshire Castings Corp | 1 | 29023 | ['Yuki R. Pemmore'] | 5 | ['2025-400936/2'] | GJ-2025-0009008 | 2025-01-14 | 2025-01-14 |
 | Camcrest Fasteners Co | 1 | 15814 | ['Yuki R. Pemmore'] | 0 | ['2025-743079R'] | GJ-2025-0361717 | 2025-11-10 | 2025-11-10 |
 | Ulbridge Propellant Systems Co | 1 | 8389 | ['Yuki R. Pemmore'] | 0 | ['192320R'] | GJ-2025-0149171 | 2025-05-16 | 2025-05-16 |
@@ -56,31 +56,31 @@ Parameters (from the company's own records/data): {"expense_second_approval": 50
 
 | supplier | approved_small | n | request_these |
 |---|---|---|---|
-| Lumbrook Bearings Co | 65 | 81 | ['GJ-2025-0281425', 'GJ-2025-0351976', 'GJ-2025-0292652'] |
-| Marham Actuators Corp | 52 | 75 | ['GJ-2025-0178032', 'GJ-2025-0149788', 'GJ-2025-0214376'] |
-| Haviton Actuators LLC | 62 | 144 | ['GJ-2025-0193038', 'GJ-2025-0241248', 'GJ-2025-0176280'] |
-| Varington Actuators Ltd | 3 | 15 | ['GJ-2025-0234818', 'GJ-2025-0304747', 'GJ-2025-0426206'] |
-| Varshire Fasteners Inc | 3 | 21 | ['GJ-2025-0319470', 'GJ-2025-0177709', 'GJ-2025-0417062'] |
-| Monmont Castings Corp | 2 | 14 | ['GJ-2026-0438540', 'GJ-2025-0396647'] |
+| Lumbrook Bearings Co | 65 | 81 | ['GJ-2025-0060857', 'GJ-2025-0140027', 'GJ-2025-0248475'] |
+| Marham Actuators Corp | 52 | 75 | ['GJ-2025-0088837', 'GJ-2025-0250109', 'GJ-2025-0162281'] |
+| Haviton Actuators LLC | 62 | 144 | ['GJ-2025-0033655', 'GJ-2025-0365651', 'GJ-2025-0189210'] |
+| Varington Actuators Ltd | 3 | 15 | ['GJ-2025-0304747', 'GJ-2025-0426206', 'GJ-2025-0234818'] |
+| Varshire Fasteners Inc | 3 | 21 | ['GJ-2025-0319470', 'GJ-2025-0417062', 'GJ-2025-0177709'] |
+| Monmont Castings Corp | 2 | 14 | ['GJ-2025-0396647', 'GJ-2026-0438540'] |
 | Braxside Seals LLC | 1 | 7 | ['GJ-2025-0356896'] |
-| Arbiton Fasteners Inc | 1 | 7 | ['GJ-2025-0270228'] |
 | Marwood Optics Ltd | 1 | 7 | ['GJ-2026-0429910'] |
+| Arbiton Fasteners Inc | 1 | 7 | ['GJ-2025-0270228'] |
 | Paxmark Power Systems Corp | 2 | 15 | ['GJ-2025-0304122', 'GJ-2025-0315515'] |
 | Ixway Power Systems Co | 3 | 23 | ['GJ-2025-0276998', 'GJ-2025-0393341', 'GJ-2025-0335724'] |
 | Kelview Radiation Electronics Inc | 2 | 16 | ['GJ-2025-0164380', 'GJ-2025-0331453'] |
 | Kilmere Actuators Co | 1 | 8 | ['GJ-2025-0417546'] |
-| Raviton Actuators LLC | 4 | 33 | ['GJ-2025-0010663', 'GJ-2025-0094198', 'GJ-2025-0089013'] |
-| Wexwell Propellant Systems Corp | 3 | 25 | ['GJ-2025-0317789', 'GJ-2025-0403586', 'GJ-2025-0036933'] |
+| Raviton Actuators LLC | 4 | 33 | ['GJ-2025-0010663', 'GJ-2025-0094198', 'GJ-2025-0146095'] |
 | Torridge Propellant Systems Corp | 3 | 25 | ['GJ-2025-0367827', 'GJ-2025-0267681', 'GJ-2025-0256678'] |
-| Merrbrook Power Systems Co | 6 | 51 | ['GJ-2025-0091312', 'GJ-2026-0446818', 'GJ-2025-0329781'] |
-| Grenburn Fasteners Ltd | 2 | 17 | ['GJ-2025-0066276', 'GJ-2025-0241865'] |
+| Wexwell Propellant Systems Corp | 3 | 25 | ['GJ-2025-0317789', 'GJ-2025-0403586', 'GJ-2025-0036933'] |
+| Merrbrook Power Systems Co | 6 | 51 | ['GJ-2025-0330617', 'GJ-2025-0329781', 'GJ-2025-0091312'] |
+| Grenburn Fasteners Ltd | 2 | 17 | ['GJ-2025-0241865', 'GJ-2025-0066276'] |
 | Quorstone Power Systems Co | 2 | 17 | ['GJ-2025-0097684', 'GJ-2025-0077535'] |
-| Zimford Optics Inc | 3 | 26 | ['GJ-2025-0094490', 'GJ-2025-0335293', 'GJ-2025-0026381'] |
-| Vexcliff Castings LLC | 1 | 9 | ['GJ-2025-0353349'] |
+| Zimford Optics Inc | 3 | 26 | ['GJ-2025-0094490', 'GJ-2025-0026381', 'GJ-2025-0335293'] |
 | Corside Alloys LLC | 1 | 9 | ['GJ-2025-0406075'] |
+| Vexcliff Castings LLC | 1 | 9 | ['GJ-2025-0353349'] |
 | Elkview Seals Co | 2 | 19 | ['GJ-2025-0015299', 'GJ-2025-0244410'] |
-| Rinbar Radiation Electronics Inc | 2 | 19 | ['GJ-2025-0229693', 'GJ-2025-0041186'] |
-| Iskham Bearings Corp | 2 | 19 | ['GJ-2025-0067969', 'GJ-2025-0048951'] |
+| Moniton Alloys Co | 2 | 19 | ['GJ-2025-0028594', 'GJ-2025-0258952'] |
+| Iskham Bearings Corp | 2 | 19 | ['GJ-2025-0048951', 'GJ-2025-0067969'] |
 
 ## S2 [A2 (look-alike)] Voided / corrected AP entries per supplier (honest duplicates caught)
 30 rows
@@ -91,34 +91,34 @@ Parameters (from the company's own records/data): {"expense_second_approval": 50
 | Junshire Castings Corp | Correction of keying error | 5 | ['Yuki R. Pemmore'] |
 | Zimford Castings Inc | Correction of keying error | 4 | ['Jamie V. Caldford'] |
 | Cormark Power Systems Co | Correction of keying error | 3 | ['Chloe P. Langman'] |
-| Selmont Actuators Ltd | Correction of keying error | 3 | ['Jamie V. Caldford'] |
 | Ravgate Legal Services Ltd | Correction of keying error | 3 | ['Bianca C. Greenwick'] |
 | Vexington Bearings Corp | Correction of keying error | 3 | ['Petra C. Marlstead'] |
+| Selmont Actuators Ltd | Correction of keying error | 3 | ['Jamie V. Caldford'] |
 | Torham Thermal Materials Ltd | Correction of keying error | 2 | ['Emil T. Fairwood'] |
 | Fenwell Power Systems Ltd | Correction of keying error | 2 | ['Bianca C. Greenwick'] |
 | Iskbridge Launch Brokers Corp | Correction of keying error | 2 | ['Bianca C. Greenwick'] |
 | Galley Castings Corp | Correction of keying error | 2 | ['Jamie V. Caldford'] |
-| Fenwick Thermal Materials Inc | Correction of keying error | 2 | ['Bianca C. Greenwick'] |
-| Alderbridge Alloys Inc | Correction of keying error | 2 | ['Rahul J. Northley'] |
-| Dellburn Launch Brokers Corp | Correction of keying error | 2 | ['Emil T. Fairwood'] |
 | Elkmark Power Systems LLC | Correction of keying error | 2 | ['Jamie V. Caldford'] |
-| Wexshire Launch Brokers Co | Correction of keying error | 2 | ['Yuki W. Fairman'] |
-| Norburn Radiation Electronics Inc | Correction of keying error | 2 | ['Petra C. Marlstead'] |
-| Ternway Test Labs Co | Correction of keying error | 2 | ['Yuki W. Fairman'] |
-| Rinbar Legal Services Co | Correction of keying error | 2 | ['Yuki W. Fairman'] |
-| Braxhaven Propellant Systems LLC | Correction of keying error | 2 | ['Cyrus Y. Marlworth'] |
-| Iskview Thermal Materials Co | Correction of keying error | 2 | ['Petra C. Marlstead'] |
-| Cormill Fasteners Co | Correction of keying error | 2 | ['Cyrus Y. Marlworth'] |
 | Ulgate Radiation Electronics Inc | Correction of keying error | 2 | ['Jude D. Keswell'] |
-| Seldale Seals Corp | Correction of keying error | 2 | ['Emil T. Fairwood'] |
-| Rinington Energy Ltd | Correction of keying error | 2 | ['Emil T. Fairwood'] |
+| Norburn Radiation Electronics Inc | Correction of keying error | 2 | ['Petra C. Marlstead'] |
+| Braxhaven Propellant Systems LLC | Correction of keying error | 2 | ['Cyrus Y. Marlworth'] |
 | Ternway Propellant Systems LLC | Correction of keying error | 2 | ['Petra C. Marlstead'] |
+| Wexshire Launch Brokers Co | Correction of keying error | 2 | ['Yuki W. Fairman'] |
+| Rinbar Legal Services Co | Correction of keying error | 2 | ['Yuki W. Fairman'] |
+| Fenwick Thermal Materials Inc | Correction of keying error | 2 | ['Bianca C. Greenwick'] |
+| Iskview Thermal Materials Co | Correction of keying error | 2 | ['Petra C. Marlstead'] |
+| Alderbridge Alloys Inc | Correction of keying error | 2 | ['Rahul J. Northley'] |
+| Rinington Energy Ltd | Correction of keying error | 2 | ['Emil T. Fairwood'] |
+| Dellburn Launch Brokers Corp | Correction of keying error | 2 | ['Emil T. Fairwood'] |
+| Ternway Test Labs Co | Correction of keying error | 2 | ['Yuki W. Fairman'] |
+| Seldale Seals Corp | Correction of keying error | 2 | ['Emil T. Fairwood'] |
+| Cormill Fasteners Co | Correction of keying error | 2 | ['Cyrus Y. Marlworth'] |
 | Merrwell Alloys Ltd | Correction of keying error | 1 | ['Petra C. Marlstead'] |
+| Rinpoint Composites Corp | Correction of keying error | 1 | ['Yuki R. Pemmore'] |
 | Lumshire Staffing Inc | Correction of keying error | 1 | ['Rahul J. Northley'] |
 | Paxhaven Castings Inc | Correction of keying error | 1 | ['Jamie V. Caldford'] |
-| Galwood Thermal Materials Ltd | Correction of keying error | 1 | ['Jude D. Keswell'] |
 
-## S3 [W1 W2 W4] Recurring manual-wire payees outside the supplier list with a SINGLE preparer (normal recurring payees have many)
+## S3 [W1 W2 W4 W5] Recurring manual-wire payees outside the supplier list with a SINGLE preparer (normal recurring payees have many)
 10 rows
 
 | payee | n | total | preparer | approvers | self_appr | kind | request_this |
@@ -238,8 +238,8 @@ Parameters (from the company's own records/data): {"expense_second_approval": 50
 | entry | posting_date | memo | preparer |
 |---|---|---|---|
 | GJ-2025-0074738 | 2025-03-13 | Repayment of overclaimed amount EC-11011 employee 621684 | Freya V. Bradwood |
-| GJ-2025-0134654 | 2025-05-02 | Repayment of overclaimed amount EC-13460 employee 433603 | Fatima B. Winwell |
 | GJ-2025-0253103 | 2025-08-14 | Repayment of overclaimed amount EC-18917 employee 878961 | Victor T. Everford |
+| GJ-2025-0134654 | 2025-05-02 | Repayment of overclaimed amount EC-13460 employee 433603 | Fatima B. Winwell |
 
 ## S8 [A3 S3 (worked example)] Supplier paid within 7 days although its own median is >= 25 days, AND small goods invoices needed approval
 14 rows
@@ -266,22 +266,22 @@ Parameters (from the company's own records/data): {"expense_second_approval": 50
 
 | rep | credited_invoices | credited | q4_booked | share | request_this | dec_invoices |
 |---|---|---|---|---|---|---|
-| Chloe A. Marlstead | 6 | 716456 | 5584603 | 0.12 | GJ-2025-0423372 | ['GJ-2025-0425921', 'GJ-2025-0412432', 'GJ-2025-0412703', 'GJ-2025-0423372', 'GJ |
-| Sofia M. Thornton | 6 | 684334 | 6465552 | 0.1 | GJ-2025-0413264 | ['GJ-2025-0409153', 'GJ-2025-0416205', 'GJ-2025-0421835', 'GJ-2025-0426499', 'GJ |
-| Dana R. Northwood | 18 | 272210 | 2936468 | 0.09 | GJ-2025-0396903 | ['GJ-2025-0421452', 'GJ-2025-0424060', 'GJ-2025-0401244', 'GJ-2025-0404743', 'GJ |
+| Chloe A. Marlstead | 6 | 716456 | 5584603 | 0.12 | GJ-2025-0423372 | ['GJ-2025-0417469', 'GJ-2025-0412703', 'GJ-2025-0423372', 'GJ-2025-0425921', 'GJ |
+| Sofia M. Thornton | 6 | 684334 | 6465552 | 0.1 | GJ-2025-0413264 | ['GJ-2025-0423443', 'GJ-2025-0416205', 'GJ-2025-0421835', 'GJ-2025-0426499', 'GJ |
+| Dana R. Northwood | 18 | 272210 | 2936468 | 0.09 | GJ-2025-0396903 | ['GJ-2025-0414192', 'GJ-2025-0416375', 'GJ-2025-0401244', 'GJ-2025-0398705', 'GJ |
 | Callum N. Drayson | 3 | 218103 | 6116008 | 0.03 | GJ-2025-0414173 | ['GJ-2025-0417899', 'GJ-2025-0414173', 'GJ-2025-0405043'] |
 | Dev R. Dunfield | 2 | 162888 | 3609342 | 0.04 | GJ-2025-0418341 | ['GJ-2025-0416613', 'GJ-2025-0418341'] |
 | Dana T. Northley | 1 | 72563 | 3829206 | 0.01 | GJ-2025-0417051 | ['GJ-2025-0417051'] |
-| Elena C. Caldbrook | 8 | 71111 | 2860565 | 0.02 | GJ-2025-0417479 | ['GJ-2025-0401074', 'GJ-2025-0417479', 'GJ-2025-0398728', 'GJ-2025-0397349', 'GJ |
-| Tomas L. Fairstead | 6 | 69729 | 2808667 | 0.02 | GJ-2025-0416318 | ['GJ-2025-0420977', 'GJ-2025-0393162', 'GJ-2025-0416601', 'GJ-2025-0414549', 'GJ |
-| Tariq L. Cromson | 2 | 42705 | 3132817 | 0.01 | GJ-2025-0417653 | ['GJ-2025-0408670', 'GJ-2025-0417653'] |
+| Elena C. Caldbrook | 8 | 71111 | 2860565 | 0.02 | GJ-2025-0417479 | ['GJ-2025-0409053', 'GJ-2025-0398728', 'GJ-2025-0401074', 'GJ-2025-0417479', 'GJ |
+| Tomas L. Fairstead | 6 | 69729 | 2808667 | 0.02 | GJ-2025-0416318 | ['GJ-2025-0414549', 'GJ-2025-0420977', 'GJ-2025-0416601', 'GJ-2025-0400909', 'GJ |
+| Tariq L. Cromson | 2 | 42705 | 3132817 | 0.01 | GJ-2025-0417653 | ['GJ-2025-0417653', 'GJ-2025-0408670'] |
 | Rafael N. Thornfield | 1 | 29595 | 5501458 | 0 | GJ-2025-0422661 | ['GJ-2025-0422661'] |
 | Sofia N. Northson | 1 | 19997 | 1970173 | 0.01 | GJ-2025-0420846 | ['GJ-2025-0420846'] |
-| Nadia M. Carrby | 2 | 18035 | 3444333 | 0 | GJ-2025-0421719 | ['GJ-2025-0426120', 'GJ-2025-0421719'] |
-| Arjun T. Bexson | 2 | 15651 | 7901081 | 0 | GJ-2025-0423354 | ['GJ-2025-0411267', 'GJ-2025-0423354'] |
-| Tariq G. Thornwick | 2 | 12691 | 2431948 | 0 | GJ-2025-0410109 | ['GJ-2025-0415017', 'GJ-2025-0410109'] |
-| Victor T. Everford | 2 | 11093 | 2103865 | 0 | GJ-2025-0418208 | ['GJ-2025-0413522', 'GJ-2025-0418208'] |
-| Ivan R. Hartwick | 2 | 10771 | 2467622 | 0 | GJ-2025-0412613 | ['GJ-2025-0412613', 'GJ-2025-0410280'] |
+| Nadia M. Carrby | 2 | 18035 | 3444333 | 0 | GJ-2025-0421719 | ['GJ-2025-0421719', 'GJ-2025-0426120'] |
+| Arjun T. Bexson | 2 | 15651 | 7901081 | 0 | GJ-2025-0423354 | ['GJ-2025-0423354', 'GJ-2025-0411267'] |
+| Tariq G. Thornwick | 2 | 12691 | 2431948 | 0 | GJ-2025-0410109 | ['GJ-2025-0410109', 'GJ-2025-0415017'] |
+| Victor T. Everford | 2 | 11093 | 2103865 | 0 | GJ-2025-0418208 | ['GJ-2025-0418208', 'GJ-2025-0413522'] |
+| Ivan R. Hartwick | 2 | 10771 | 2467622 | 0 | GJ-2025-0412613 | ['GJ-2025-0410280', 'GJ-2025-0412613'] |
 | Pavel V. Cromcombe | 1 | 9555 | 2597652 | 0 | GJ-2025-0409072 | ['GJ-2025-0409072'] |
 | Priya B. Radstead | 1 | 8170 | 2879145 | 0 | GJ-2025-0420874 | ['GJ-2025-0420874'] |
 | Omar A. Draywick | 1 | 8164 | 2798809 | 0 | GJ-2025-0413964 | ['GJ-2025-0413964'] |
@@ -295,38 +295,38 @@ Parameters (from the company's own records/data): {"expense_second_approval": 50
 ## S9a [SA1 SA2] Goods billed in the last quarter but shipped after year end (COGS relief 'on shipment ... for INV' dated later), by rep
 30 rows
 
-| rep | q4_booked | shipped_after_year_end | amount | share | request_this |
-|---|---|---|---|---|---|
-| Rafael N. Thornfield | 5037575 | 7 | 176513 | 0.03 | GJ-2025-0415013 |
-| Kofi R. Winwell | 2619009 | 11 | 158156 | 0.06 | GJ-2025-0324915 |
-| Amara M. Pemmore | 14537646 | 11 | 141010 | 0 | GJ-2025-0386980 |
-| Rafael E. Northwood | 2774644 | 17 | 127848 | 0.04 | GJ-2025-0403426 |
-| Victor T. Everford | 1912397 | 12 | 125642 | 0.06 | GJ-2025-0353076 |
-| Jonas F. Ashwick | 7232225 | 9 | 112186 | 0.01 | GJ-2025-0414263 |
-| Bianca M. Carrbrook | 2268916 | 12 | 103585 | 0.04 | GJ-2025-0372162 |
-| Priya B. Radstead | 2565184 | 12 | 84276 | 0.03 | GJ-2025-0409131 |
-| Grace N. Carrman | 2410572 | 13 | 72883 | 0.03 | GJ-2025-0388350 |
-| Ines E. Elmwick | 2262859 | 5 | 70926 | 0.03 | GJ-2025-0318457 |
-| Idris B. Wesson | 2445113 | 14 | 67494 | 0.02 | GJ-2025-0374316 |
-| Jude G. Caldmore | 2676461 | 3 | 42533 | 0.01 | GJ-2025-0427275 |
-| Nadia M. Carrby | 3092624 | 2 | 42479 | 0.01 | GJ-2025-0409389 |
-| Ivan R. Hartwick | 2205423 | 4 | 35837 | 0.01 | GJ-2025-0423849 |
-| Odile V. Langbrook | 1985083 | 3 | 33202 | 0.01 | GJ-2025-0412115 |
-| Chloe A. Marlstead | 5026560 | 2 | 33159 | 0 | GJ-2025-0412438 |
-| Tara G. Evercombe | 2404904 | 2 | 23483 | 0 | GJ-2025-0427209 |
-| Tariq L. Cromson | 2816565 | 1 | 18415 | 0 | GJ-2025-0400336 |
-| Oskar S. Greenby | 3245188 | 3 | 13187 | 0 | GJ-2025-0398874 |
-| Petra R. Halworth | 2425373 | 1 | 9551 | 0 | GJ-2025-0413407 |
-| Leila S. Pemby | 2799264 | 1 | 8749 | 0 | GJ-2025-0405690 |
-| Petra B. Radwood | 2259754 | 1 | 8611 | 0 | GJ-2025-0401461 |
-| Sofia N. Northson | 1728715 | 4 | 8546 | 0 | GJ-2025-0396137 |
-| Petra A. Elmwell | 2568715 | 1 | 6928 | 0 | GJ-2025-0421816 |
-| Mila M. Stockfield | 7976933 | 1 | 6905 | 0 | GJ-2025-0416258 |
-| Oskar M. Everridge | 1560173 | 1 | 6510 | 0 | GJ-2025-0400615 |
-| Tessa P. Aldcombe | 3749941 | 2 | 6087 | 0 | GJ-2025-0422965 |
-| Tara M. Radridge | 1823076 | 2 | 4644 | 0 | GJ-2025-0414985 |
-| Yuki A. Pemson | 2640556 | 1 | 4638 | 0 | GJ-2025-0421706 |
-| Robert C. Bradridge | 4933465 | 1 | 4179 | 0 | GJ-2025-0417398 |
+| rep | q4_booked | shipped_after_year_end | amount | share | request_this | early_entries |
+|---|---|---|---|---|---|---|
+| Rafael N. Thornfield | 5037575 | 7 | 176513 | 0.03 | GJ-2025-0415013 | ['GJ-2025-0392898', 'GJ-2025-0415013', 'GJ-2025-0416125', 'GJ-2025-0417895', 'GJ |
+| Kofi R. Winwell | 2619009 | 11 | 158156 | 0.06 | GJ-2025-0324915 | ['GJ-2025-0324915', 'GJ-2025-0329318', 'GJ-2025-0329723', 'GJ-2025-0337937', 'GJ |
+| Amara M. Pemmore | 14537646 | 11 | 141010 | 0 | GJ-2025-0386980 | ['GJ-2025-0316213', 'GJ-2025-0319311', 'GJ-2025-0330061', 'GJ-2025-0338406', 'GJ |
+| Rafael E. Northwood | 2774644 | 17 | 127848 | 0.04 | GJ-2025-0403426 | ['GJ-2025-0397934', 'GJ-2025-0400000', 'GJ-2025-0401308', 'GJ-2025-0403426', 'GJ |
+| Victor T. Everford | 1912397 | 12 | 125642 | 0.06 | GJ-2025-0353076 | ['GJ-2025-0314490', 'GJ-2025-0316519', 'GJ-2025-0319744', 'GJ-2025-0322079', 'GJ |
+| Jonas F. Ashwick | 7232225 | 9 | 112186 | 0.01 | GJ-2025-0414263 | ['GJ-2025-0396904', 'GJ-2025-0400275', 'GJ-2025-0412494', 'GJ-2025-0412564', 'GJ |
+| Bianca M. Carrbrook | 2268916 | 12 | 103585 | 0.04 | GJ-2025-0372162 | ['GJ-2025-0315203', 'GJ-2025-0331555', 'GJ-2025-0345573', 'GJ-2025-0348822', 'GJ |
+| Priya B. Radstead | 2565184 | 12 | 84276 | 0.03 | GJ-2025-0409131 | ['GJ-2025-0321780', 'GJ-2025-0334096', 'GJ-2025-0346901', 'GJ-2025-0350679', 'GJ |
+| Grace N. Carrman | 2410572 | 13 | 72883 | 0.03 | GJ-2025-0388350 | ['GJ-2025-0335766', 'GJ-2025-0342004', 'GJ-2025-0343031', 'GJ-2025-0346582', 'GJ |
+| Ines E. Elmwick | 2262859 | 5 | 70926 | 0.03 | GJ-2025-0318457 | ['GJ-2025-0318457', 'GJ-2025-0351132', 'GJ-2025-0384016', 'GJ-2025-0393243', 'GJ |
+| Idris B. Wesson | 2445113 | 14 | 67494 | 0.02 | GJ-2025-0374316 | ['GJ-2025-0323190', 'GJ-2025-0344867', 'GJ-2025-0348491', 'GJ-2025-0355493', 'GJ |
+| Jude G. Caldmore | 2676461 | 3 | 42533 | 0.01 | GJ-2025-0427275 | ['GJ-2025-0414131', 'GJ-2025-0423032', 'GJ-2025-0427275'] |
+| Nadia M. Carrby | 3092624 | 2 | 42479 | 0.01 | GJ-2025-0409389 | ['GJ-2025-0409389', 'GJ-2025-0417862'] |
+| Ivan R. Hartwick | 2205423 | 4 | 35837 | 0.01 | GJ-2025-0423849 | ['GJ-2025-0416624', 'GJ-2025-0421936', 'GJ-2025-0423849', 'GJ-2025-0425746'] |
+| Odile V. Langbrook | 1985083 | 3 | 33202 | 0.01 | GJ-2025-0412115 | ['GJ-2025-0404507', 'GJ-2025-0412115', 'GJ-2025-0426915'] |
+| Chloe A. Marlstead | 5026560 | 2 | 33159 | 0 | GJ-2025-0412438 | ['GJ-2025-0410102', 'GJ-2025-0412438'] |
+| Tara G. Evercombe | 2404904 | 2 | 23483 | 0 | GJ-2025-0427209 | ['GJ-2025-0407900', 'GJ-2025-0427209'] |
+| Tariq L. Cromson | 2816565 | 1 | 18415 | 0 | GJ-2025-0400336 | ['GJ-2025-0400336'] |
+| Oskar S. Greenby | 3245188 | 3 | 13187 | 0 | GJ-2025-0398874 | ['GJ-2025-0398874', 'GJ-2025-0422374', 'GJ-2025-0426972'] |
+| Petra R. Halworth | 2425373 | 1 | 9551 | 0 | GJ-2025-0413407 | ['GJ-2025-0413407'] |
+| Leila S. Pemby | 2799264 | 1 | 8749 | 0 | GJ-2025-0405690 | ['GJ-2025-0405690'] |
+| Petra B. Radwood | 2259754 | 1 | 8611 | 0 | GJ-2025-0401461 | ['GJ-2025-0401461'] |
+| Sofia N. Northson | 1728715 | 4 | 8546 | 0 | GJ-2025-0396137 | ['GJ-2025-0396137', 'GJ-2025-0418042', 'GJ-2025-0421415', 'GJ-2025-0422309'] |
+| Petra A. Elmwell | 2568715 | 1 | 6928 | 0 | GJ-2025-0421816 | ['GJ-2025-0421816'] |
+| Mila M. Stockfield | 7976933 | 1 | 6905 | 0 | GJ-2025-0416258 | ['GJ-2025-0416258'] |
+| Oskar M. Everridge | 1560173 | 1 | 6510 | 0 | GJ-2025-0400615 | ['GJ-2025-0400615'] |
+| Tessa P. Aldcombe | 3749941 | 2 | 6087 | 0 | GJ-2025-0422965 | ['GJ-2025-0414365', 'GJ-2025-0422965'] |
+| Tara M. Radridge | 1823076 | 2 | 4644 | 0 | GJ-2025-0414985 | ['GJ-2025-0414985', 'GJ-2025-0427571'] |
+| Yuki A. Pemson | 2640556 | 1 | 4638 | 0 | GJ-2025-0421706 | ['GJ-2025-0421706'] |
+| Robert C. Bradridge | 4933465 | 1 | 4179 | 0 | GJ-2025-0417398 | ['GJ-2025-0417398'] |
 
 ## S10 [SA4] Large credit notes (who keyed, who approved)
 15 rows
@@ -359,11 +359,11 @@ Parameters (from the company's own records/data): {"expense_second_approval": 50
 | Nora K. Everwell | General | Wire payment - Rinington Energy Ltd settlement of account | 326 | 826477 |
 | Petra S. Everworth | General | Accrual - utilities #-# | 296 | 686294 |
 | Leila T. Elmley | General | Reclass marketing per account review | 290 | 856830 |
-| Laura C. Carrwick | General | Accrual - professional fees #-# | 276 | 698463 |
+| Laura C. Carrwick | General | Accrual - rent and occupancy #-# | 276 | 698463 |
 | Odile S. Blackby | General | Accrual - repairs and maintenance #-# | 272 | 1137069 |
 | Samuel G. Langwick | General | Wire payment - Marridge Test Labs LLC settlement of account | 264 | 979728 |
 | Tessa A. Whitmore | General | Wire payment - Torley Insurance Brokers Ltd settlement of account | 260 | 745626 |
-| Signe F. Elmridge | General | Accrual - office and supplies #-# | 258 | 698474 |
+| Signe F. Elmridge | General | Reclass freight and logistics per account review | 258 | 698474 |
 | Zara H. Elmson | General | Reclass insurance per account review | 252 | 694277 |
 | Omar D. Hartridge | General | Reclass office and supplies per account review | 238 | 689338 |
 | Maria W. Fairwell | General | Reclass professional fees per account review | 232 | 635906 |
@@ -446,16 +446,16 @@ Parameters (from the company's own records/data): {"expense_second_approval": 50
 |---|---|---|---|---|---|
 | Quorfield Vacuum Chambers Corp | 50000 | 1 | 8 | ['Leila T. Elmley'] | GJ-2025-0294327 |
 | Elkland Radiation Electronics LLC | 5000 | 1 | 11 | [''] | GJ-2025-0376090 |
-| Ravfield Bearings Corp | 10000 | 1 | 14 | [''] | GJ-2025-0169230 |
 | Quixport Optics Co | 5000 | 1 | 14 | [''] | GJ-2025-0385309 |
+| Ravfield Bearings Corp | 10000 | 1 | 14 | [''] | GJ-2025-0169230 |
 | Holdale Composites Co | 10000 | 1 | 16 | [''] | GJ-2025-0000621 |
 | Varington Legal Services LLC | 5000 | 1 | 18 | ['Rahul E. Aldmore'] | GJ-2025-0284542 |
 | Varley Fasteners LLC | 10000 | 1 | 19 | [''] | GJ-2025-0131555 |
 | Junshire Castings Corp | 5000 | 98 | 1876 | [''] | GJ-2025-0010855 |
 | Ulley Test Labs Corp | 5000 | 1 | 21 | ['Rahul E. Aldmore'] | GJ-2025-0324567 |
 | Ixley Power Systems Corp | 5000 | 1 | 21 | [''] | GJ-2025-0249081 |
-| Junhaven Castings LLC | 5000 | 1 | 22 | [''] | GJ-2025-0364378 |
 | Belway Bearings LLC | 5000 | 1 | 22 | [''] | GJ-2025-0199907 |
+| Junhaven Castings LLC | 5000 | 1 | 22 | [''] | GJ-2025-0364378 |
 | Ostbar Fasteners Corp | 5000 | 1 | 24 | [''] | GJ-2025-0350403 |
 | Dellway Power Systems Ltd | 5000 | 1 | 27 | ['Rahul E. Aldmore'] | GJ-2025-0089225 |
 | Marpoint Composites Corp | 5000 | 1 | 27 | [''] | GJ-2025-0398118 |
@@ -478,4 +478,4 @@ Parameters (from the company's own records/data): {"expense_second_approval": 50
 | Laura C. Carrwick | 2 | 2 | 0 | 0 | 0 | 51298 |  | GJ-2025-0305989 |
 | Grace B. Crommore | 5 | 0 | 0 | 0 | 0 | 142199 |  | GJ-2025-0423302 |
 
-## PBC plan: 108 entries = 108 units (priority: count) {1: 42, 2: 54, 3: 10, 4: 2} -> plan.csv
+## PBC plan: 93 entries = 93 units (priority: count) {1: 42, 2: 39, 3: 10, 4: 2} -> plan.csv

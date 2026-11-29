@@ -70,7 +70,7 @@ export default function Cases({ data, ds, refresh }) {
                 <span style={{ fontWeight: 600 }}>{x.person}</span>
                 {rv ? <VerdictPill review={rv} /> : <LevelPill level={['RED', 'AMBER', 'GREEN'][top(x)]} />}
                 <span className="muted" style={{ fontSize: 13 }}>{x.title}</span>
-                <span className="muted" style={{ fontSize: 13 }}>{rv?.value ? `€${money(rv.value)}` : `${x.findings.length} findings`}</span>
+                <span className="muted" style={{ fontSize: 13 }}>{rv?.value ? `$${money(rv.value)}` : `${x.findings.length} findings`}</span>
               </button>
             )
           })}
@@ -90,7 +90,7 @@ export default function Cases({ data, ds, refresh }) {
                 </div>
                 <div style={{ textAlign: 'right' }}>
                   <div className="muted">At stake</div>
-                  <div style={{ fontSize: 48 }}><CountUp value={r?.value || 0} prefix="€" /></div>
+                  <div style={{ fontSize: 48 }}><CountUp value={r?.value || 0} prefix="$" /></div>
                   <div className="muted" style={{ fontSize: 13 }}>{r?.value_basis || 'review the case to value it'}</div>
                 </div>
               </div>

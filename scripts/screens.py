@@ -65,7 +65,7 @@ dict(id="S2", rules="A2 (look-alike)", title="Voided / corrected AP entries per 
 sql=f"""SELECT trim(extract(memo, '- (.*?) inv ')) AS supplier, extract(memo, '^(.*?) - ') AS kind, count() AS n, groupUniqArray(preparer) AS by
 FROM {L} WHERE source = 'Accounts Payable' AND line = 1 AND position(memo, ' - ') > 0 GROUP BY supplier, kind ORDER BY n DESC LIMIT 30"""),
 
-dict(id="S3", rules="W1 W2 W4", title="Recurring manual-wire payees outside the supplier list with a SINGLE preparer (normal recurring payees have many)",
+dict(id="S3", rules="W1 W2 W4 W5", records_clear="payee", title="Recurring manual-wire payees outside the supplier list with a SINGLE preparer (normal recurring payees have many)",
 sql=f"""WITH w AS {WIRE}
 SELECT payee, count() AS n, round(sum(amt)) AS total, any(prep) AS preparer, groupUniqArray(appr) AS approvers, countIf(prep = appr) AS self_appr,
        extract(any(m), ' ((?:[a-z]+ ?)+)') AS kind, min(entry) AS request_this
@@ -107,14 +107,14 @@ SELECT who, count() AS claims, countIf(amt >= {LO * EXP} AND amt < {EXP} AND amt
        countIf(amt >= {LO * EXP} AND amt < {EXP} AND amt = floor(amt)) AS near_limit_whole,
        arraySlice(arraySort(groupArrayIf(entry, amt >= {LO * EXP} AND amt < {EXP} AND amt != floor(amt))), 1, 5) AS request_these
 FROM c GROUP BY who HAVING near_limit_cents > 0 ORDER BY near_limit_cents DESC, near_limit_cents / claims DESC LIMIT 15""",
-plan=[dict(when=lambda r: int(r["near_limit_cents"]) >= 3, take=6, per=2, prio=2, subject="who",
+plan=[dict(when=lambda r: int(r["near_limit_cents"]) >= 3, take=3, per=1, prio=2, subject="who",
            check="claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?")]),
 
 dict(id="S6c", rules="E6", title="Same employee claims the same amount to the cent on two different claims (one receipt claimed twice?)",
 sql=f"""WITH c AS {CLAIM}
 SELECT who, amt, count() AS k, arraySort(groupArray(entry)) AS request_these, arraySort(groupArray(d)) AS dates
 FROM c WHERE amt != floor(amt) AND amt >= 20 GROUP BY who, amt HAVING k >= 2 ORDER BY k DESC, amt DESC LIMIT 20""",
-plan=[dict(when=lambda r: True, take=6, per=2, prio=2, subject="who", check="same receipt number / merchant / date on both claims")]),
+plan=[dict(when=lambda r: True, take=3, per=2, prio=2, subject="who", check="same receipt number / merchant / date on both claims (EXP6)")]),
 
 dict(id="S7", rules="E4 (look-alike)", title="Repayments of overclaimed amounts (caught and repaid)",
 sql=f"""SELECT entry, posting_date, memo, preparer FROM {L} WHERE source = 'Expense Claims' AND memo LIKE 'Repayment%' AND line = 1"""),
@@ -155,7 +155,8 @@ q AS (SELECT si.*, sh.shipped AS shipped, sh.inv != '' AS has_ship FROM si LEFT 
       WHERE si.d > toDate('{FY}') - INTERVAL 3 MONTH AND si.d <= toDate('{FY}'))
 SELECT s.name AS rep, round(sum(net)) AS q4_booked, countIf(has_ship AND shipped > toDate('{FY}')) AS shipped_after_year_end,
        round(sumIf(net, has_ship AND shipped > toDate('{FY}'))) AS amount, round(sumIf(net, has_ship AND shipped > toDate('{FY}')) / sum(net), 3) AS share,
-       argMaxIf(q.entry, net, has_ship AND shipped > toDate('{FY}')) AS request_this
+       argMaxIf(q.entry, net, has_ship AND shipped > toDate('{FY}')) AS request_this,
+       arraySort(groupArrayIf(q.entry, has_ship AND shipped > toDate('{FY}'))) AS early_entries
 FROM q LEFT JOIN {STAFF} s ON s.employee_no = q.sr GROUP BY rep HAVING shipped_after_year_end > 0 ORDER BY amount DESC LIMIT 30""",
 plan=[dict(when=lambda r: int(r["shipped_after_year_end"]) >= 2, take=15, prio=2, subject="rep",
            check="incentive_statement: Booked - (this rep's shipped-after amounts + credited after period) < Target while Payout > 0 => SA2; contract advance billing valid?")]),
@@ -215,6 +216,18 @@ plan=[dict(when=lambda r: int(r["round_amounts"]) >= 3, take=6, prio=2, subject=
            check="journal_voucher reason + support: capital request? asset number? invoices behind it; approver within limit")]),
 ]
 
+
+_records_text = None
+def named_in_records(name):
+    """True when an explanatory company record (not a listing) names this party: leases, insurance, loans, tax, board papers."""
+    global _records_text
+    if _records_text is None:
+        from doctext import text
+        skip = ("company/", "opening_items", "trial_balance", "chart_of_accounts", "item_master", "access_rights", "authority_matrix", "index.csv", "delegations", "disclosures")
+        rec = ROOT / "data" / ds / "records"
+        _records_text = " ".join(text(f) for f in rec.rglob("*") if f.is_file() and not any(s in f.relative_to(rec).as_posix() for s in skip)).lower()
+    return bool(name) and name.lower() in _records_text
+
 # Schema self-check: the screens rely on the generator's ledger conventions (sources, memo templates).
 CHECKS = {
     "AP invoices ('<supplier> inv <number>')": f"SELECT countIf(source = 'Accounts Payable' AND memo LIKE '% inv %') FROM {L}",
@@ -241,6 +254,10 @@ for s in SCREENS:
     title = f"{s['id']} [{s['rules']}] {s['title']}"
     try:
         rows = query(s["sql"])
+        if s.get("records_clear"):  # G4: a payee the company's own explanatory records name (lease, insurer, lender, tax, board) is explained
+            rows = [r for r in rows if not named_in_records(r[s["records_clear"]])]
+        if s["id"] == "S9a":  # SA2 in rules.py needs each rep's early-billed amount and entries
+            (ROOT / "data" / ds / "cutoff.json").write_text(json.dumps({r["rep"]: {"amount": float(r["amount"]), "entries": r["early_entries"]} for r in rows if r["rep"]}), encoding="utf-8")
     except RuntimeError as e:
         out.append(f"\n## {title}\nERROR: {e}\n"); print("ERROR", s["id"], str(e)[:300]); continue
     out.append(f"\n## {title}\n{len(rows)} rows\n")
@@ -277,7 +294,7 @@ out.append(f"\n## PBC plan: {len(plan)} entries = {len(plan)} units (priority: c
 print(f"plan: {len(plan)} entries / units by priority {dict(sorted(by_p.items()))} -> data/{ds}/plan.csv")
 
 # Recall check against known answers: accusations Cortea marked correct (practice). Does the plan touch each scheme?
-log = ROOT / "data" / ds / "accusations.jsonl"
+log = next((p for p in (ROOT / "data" / ds / "confirmed_culprits.jsonl", ROOT / "data" / ds / "accusations.jsonl") if p.exists()), ROOT / "data" / ds / "accusations.jsonl")  # team-wide answers when known
 acc = {x["request"]["name"]: x["request"] for x in map(json.loads, log.open(encoding="utf-8") if log.exists() else [])
        if x["response"].get("correct") is True}
 if acc:

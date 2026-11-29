@@ -20,7 +20,7 @@ culprits for 55 units; `rules.py` marks exactly those 5 RED and nobody else.**
 ## 1. Already done (Saturday night, 0 units)
 
 The final ledger (1,077,766 lines, 460,795 entries) and records were downloaded, loaded into ClickHouse database
-`final` (balanced), and screened. Output: `data/final/screens.md` and **`data/final/plan.csv` (107 entries)**.
+`final` (balanced), and screened. Output: `data/final/screens.md` and **`data/final/plan.csv` (93 entries)**.
 All schema self-checks are OK: the final uses the practice templates, plus two new families (capitalisation
 journals, stock count adjustments) and two new policies (`POL-CAP`, `POL-STK`).
 
@@ -38,14 +38,14 @@ python scripts/ch.py "SELECT count() FROM final.ledger"     # 1077766 — if not
 | 1 | `python scripts/pbc.py final --plan 1` | 42 | 10 suppliers paid twice under altered invoice numbers · 10 single-preparer recurring payees · 22 high-pay records created in-year |
 | 2 | `python scripts/rules.py final` · `links.py final` · `actions.py final` | 0 | RED / AMBER per person |
 | 3 | one **payslip of the person each AMBER names** (bank-notice filer, payee preparer, record creator) — `pbc.py final GJ-…` | ~1 each (~25) | home address / household → RED or GREEN |
-| 4 | `python scripts/pbc.py final --plan 2` | +53 | capitalisation (2 preparers) · count gains (5) · cut-off reps (23) · expense claimants (23) |
+| 4 | `python scripts/pbc.py final --plan 2` | +39 | capitalisation (2 preparers) · count gains (5) · cut-off reps (23) · expense claimants (9) |
 | 5 | `ocr.py final` → `rules.py final` → `ocr.py final --confirm` | 0 | scans read once by Flash-Lite; second opinion only for scans behind a RED |
 | 6 | `python scripts/review.py final` | 0 | Gemini veto (innocent explanation?), case value, accusation drafts in `data/final/accusations/` |
 | 6b | read the new families yourself: `python scripts/show.py final GJ-… -k journal_voucher,stock_count_sheet,incentive_statement` | 0 | C1/C2, K1–K3, SA2 (see §5) |
 | 6c | `python -m streamlit run app.py` → Accuse tab (Vonage code) or `accuse.py final x.json --confirm-final` | 0 | file only accuse-ready drafts you have read |
 | 7 | `python scripts/pbc.py final --plan 3` (and 4 if budget allows) | +10 (+2) | fast-paid suppliers, leavers paid for months, approvals outside delegation |
 
-Expected total ≈ **107 + ~40 follow-ups ≈ 150 units** for 20 people (practice: ~70 units for 5).
+Expected total ≈ **93 + ~40 follow-ups ≈ 135 units** for 20 people (practice: the same screens reach all 6 culprits with 46).
 Stop requesting a family as soon as it stops producing RED.
 
 ## 3. What the free screens found on the final (Saturday night)

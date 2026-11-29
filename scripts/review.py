@@ -127,7 +127,7 @@ for p in people:
            "entries": entries, "documents": cited, **v}
     if ready and entries:
         acc = {"name": name, "employee_id": s.get("Employee no", ""), "transaction_ids": entries[:100],
-               "document_ids": cited, "reasoning": v["reasoning"][:4000]}
+               "document_ids": cited, "reasoning": (v["reasoning"].strip() + f" Value at stake: about USD {value:,.0f} ({basis}).")[:4000]}
         f = D / "accusations" / f"{re.sub('[^a-z]+', '_', name.lower()).strip('_')}.json"
         if not f.exists():  # never overwrite a draft a person may have edited
             f.write_text(json.dumps(acc, indent=1), encoding="utf-8")

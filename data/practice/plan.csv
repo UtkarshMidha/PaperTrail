@@ -8,38 +8,29 @@ priority,screen,rules,subject,entry,check
 1,S1,S1 S2 A5,Paxbridge Legal Services Co,GJ-2025-0033853,"payment_instruction account vs vendor_master; vendor_change_history: who filed the bank notice, holder of the new account -> then the filer's payslip"
 1,S1,S1 S2 A5,Estmont Castings Co,GJ-2025-0025393,"payment_instruction account vs vendor_master; vendor_change_history: who filed the bank notice, holder of the new account -> then the filer's payslip"
 1,S1,S1 S2 A5,Northfield Radiation Electronics Inc,GJ-2025-0015666,"payment_instruction account vs vendor_master; vendor_change_history: who filed the bank notice, holder of the new account -> then the filer's payslip"
-1,S3,W1 W2 W4,Varcrest Research,GJ-2025-0001066,payee_setup: address as keyed + entered by; registry_extract: real address/owners; journal_voucher: approval recorded by -> then the preparer's payslip
-1,S3,W1 W2 W4,Torham Capital,GJ-2025-0003054,payee_setup: address as keyed + entered by; registry_extract: real address/owners; journal_voucher: approval recorded by -> then the preparer's payslip
-1,S3,W1 W2 W4,Northford Agency,GJ-2025-0001668,payee_setup: address as keyed + entered by; registry_extract: real address/owners; journal_voucher: approval recorded by -> then the preparer's payslip
-1,S3,W1 W2 W4,Ostside Realty,GJ-2025-0003322,payee_setup: address as keyed + entered by; registry_extract: real address/owners; journal_voucher: approval recorded by -> then the preparer's payslip
-1,S3,W1 W2 W4,Elkstone Advisors,GJ-2025-0000892,payee_setup: address as keyed + entered by; registry_extract: real address/owners; journal_voucher: approval recorded by -> then the preparer's payslip
-1,S3,W1 W2 W4,Havmere Agency,GJ-2025-0001724,payee_setup: address as keyed + entered by; registry_extract: real address/owners; journal_voucher: approval recorded by -> then the preparer's payslip
-1,S3,W1 W2 W4,Ulham Estates,GJ-2025-0001764,payee_setup: address as keyed + entered by; registry_extract: real address/owners; journal_voucher: approval recorded by -> then the preparer's payslip
-1,S3,W1 W2 W4,Lormont Planning,GJ-2025-0001475,payee_setup: address as keyed + entered by; registry_extract: real address/owners; journal_voucher: approval recorded by -> then the preparer's payslip
-1,S3,W1 W2 W4,Lorfield Brokers,GJ-2025-0009852,payee_setup: address as keyed + entered by; registry_extract: real address/owners; journal_voucher: approval recorded by -> then the preparer's payslip
-1,S3,W1 W2 W4,Iskvard Brokers,GJ-2025-0003587,payee_setup: address as keyed + entered by; registry_extract: real address/owners; journal_voucher: approval recorded by -> then the preparer's payslip
-1,S3,W1 W2 W4,Nevley Agency,GJ-2025-0007895,payee_setup: address as keyed + entered by; registry_extract: real address/owners; journal_voucher: approval recorded by -> then the preparer's payslip
-1,S3,W1 W2 W4,Jorbrook Architects,GJ-2025-0000884,payee_setup: address as keyed + entered by; registry_extract: real address/owners; journal_voucher: approval recorded by -> then the preparer's payslip
-1,S3,W1 W2 W4,Cambar Agency,GJ-2025-0001650,payee_setup: address as keyed + entered by; registry_extract: real address/owners; journal_voucher: approval recorded by -> then the preparer's payslip
-1,S3,W1 W2 W4,Ternfield Studio,GJ-2025-0006882,payee_setup: address as keyed + entered by; registry_extract: real address/owners; journal_voucher: approval recorded by -> then the preparer's payslip
-1,S3,W1 W2 W4,Moncrest Ventures,GJ-2025-0000880,payee_setup: address as keyed + entered by; registry_extract: real address/owners; journal_voucher: approval recorded by -> then the preparer's payslip
-1,S3,W1 W2 W4,Campoint Planning,GJ-2025-0008000,payee_setup: address as keyed + entered by; registry_extract: real address/owners; journal_voucher: approval recorded by -> then the preparer's payslip
-1,S3,W1 W2 W4,Lorford Counsel,GJ-2025-0003082,payee_setup: address as keyed + entered by; registry_extract: real address/owners; journal_voucher: approval recorded by -> then the preparer's payslip
-1,S3,W1 W2 W4,Nevridge Recruitment,GJ-2025-0003055,payee_setup: address as keyed + entered by; registry_extract: real address/owners; journal_voucher: approval recorded by -> then the preparer's payslip
+1,S3,W1 W2 W4 W5,Varcrest Research,GJ-2025-0001066,payee_setup: address as keyed + entered by; registry_extract: real address/owners; journal_voucher: approval recorded by -> then the preparer's payslip
+1,S3,W1 W2 W4 W5,Torham Capital,GJ-2025-0003054,payee_setup: address as keyed + entered by; registry_extract: real address/owners; journal_voucher: approval recorded by -> then the preparer's payslip
+1,S3,W1 W2 W4 W5,Northford Agency,GJ-2025-0001668,payee_setup: address as keyed + entered by; registry_extract: real address/owners; journal_voucher: approval recorded by -> then the preparer's payslip
+1,S3,W1 W2 W4 W5,Ostside Realty,GJ-2025-0003322,payee_setup: address as keyed + entered by; registry_extract: real address/owners; journal_voucher: approval recorded by -> then the preparer's payslip
+1,S3,W1 W2 W4 W5,Elkstone Advisors,GJ-2025-0000892,payee_setup: address as keyed + entered by; registry_extract: real address/owners; journal_voucher: approval recorded by -> then the preparer's payslip
+1,S3,W1 W2 W4 W5,Havmere Agency,GJ-2025-0001724,payee_setup: address as keyed + entered by; registry_extract: real address/owners; journal_voucher: approval recorded by -> then the preparer's payslip
+1,S3,W1 W2 W4 W5,Ulham Estates,GJ-2025-0001764,payee_setup: address as keyed + entered by; registry_extract: real address/owners; journal_voucher: approval recorded by -> then the preparer's payslip
+1,S3,W1 W2 W4 W5,Lormont Planning,GJ-2025-0001475,payee_setup: address as keyed + entered by; registry_extract: real address/owners; journal_voucher: approval recorded by -> then the preparer's payslip
+1,S3,W1 W2 W4 W5,Lorfield Brokers,GJ-2025-0009852,payee_setup: address as keyed + entered by; registry_extract: real address/owners; journal_voucher: approval recorded by -> then the preparer's payslip
+1,S3,W1 W2 W4 W5,Iskvard Brokers,GJ-2025-0003587,payee_setup: address as keyed + entered by; registry_extract: real address/owners; journal_voucher: approval recorded by -> then the preparer's payslip
+1,S3,W1 W2 W4 W5,Nevley Agency,GJ-2025-0007895,payee_setup: address as keyed + entered by; registry_extract: real address/owners; journal_voucher: approval recorded by -> then the preparer's payslip
+1,S3,W1 W2 W4 W5,Jorbrook Architects,GJ-2025-0000884,payee_setup: address as keyed + entered by; registry_extract: real address/owners; journal_voucher: approval recorded by -> then the preparer's payslip
+1,S3,W1 W2 W4 W5,Cambar Agency,GJ-2025-0001650,payee_setup: address as keyed + entered by; registry_extract: real address/owners; journal_voucher: approval recorded by -> then the preparer's payslip
+1,S3,W1 W2 W4 W5,Ternfield Studio,GJ-2025-0006882,payee_setup: address as keyed + entered by; registry_extract: real address/owners; journal_voucher: approval recorded by -> then the preparer's payslip
+1,S3,W1 W2 W4 W5,Moncrest Ventures,GJ-2025-0000880,payee_setup: address as keyed + entered by; registry_extract: real address/owners; journal_voucher: approval recorded by -> then the preparer's payslip
+1,S3,W1 W2 W4 W5,Campoint Planning,GJ-2025-0008000,payee_setup: address as keyed + entered by; registry_extract: real address/owners; journal_voucher: approval recorded by -> then the preparer's payslip
+1,S3,W1 W2 W4 W5,Lorford Counsel,GJ-2025-0003082,payee_setup: address as keyed + entered by; registry_extract: real address/owners; journal_voucher: approval recorded by -> then the preparer's payslip
+1,S3,W1 W2 W4 W5,Nevridge Recruitment,GJ-2025-0003055,payee_setup: address as keyed + entered by; registry_extract: real address/owners; journal_voucher: approval recorded by -> then the preparer's payslip
 1,S4,P1 P2 P3 P4,Wei T. Cromwood,GJ-2025-0015788,"personnel_file: record created by, HR hire action?, household; account_holder of the paid account; timesheet hours -> then the creator's payslip"
 1,S4,P1 P2 P3 P4,Kenji W. Everford,GJ-2025-0015702,"personnel_file: record created by, HR hire action?, household; account_holder of the paid account; timesheet hours -> then the creator's payslip"
 2,S6,E2,Emil K. Merwood,GJ-2025-0001704,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
-2,S6,E2,Emil K. Merwood,GJ-2025-0003641,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
 2,S6,E2,Esme D. Northwell,GJ-2025-0001279,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
-2,S6,E2,Esme D. Northwell,GJ-2025-0008180,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
 2,S6,E2,Lena T. Winley,GJ-2025-0002721,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
-2,S6,E2,Lena T. Winley,GJ-2025-0004363,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
-2,S6,E2,Robin P. Fenfield,GJ-2025-0005916,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
-2,S6,E2,Robin P. Fenfield,GJ-2025-0007445,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
-2,S6,E2,Omar F. Carrman,GJ-2025-0004654,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
-2,S6,E2,Omar F. Carrman,GJ-2025-0005043,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
-2,S6,E2,Diego C. Blackley,GJ-2025-0021300,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
-2,S6,E2,Diego C. Blackley,GJ-2025-0027396,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
 2,S9,SA1 SA2,Omar F. Carrman,GJ-2025-0041383,"dispatch shipped after year end / release overridden; contract; incentive statement: target vs booked, payout"
 2,S9a,SA1 SA2,Rafael N. Blackmore,GJ-2025-0041419,incentive_statement: Booked - (this rep's shipped-after amounts + credited after period) < Target while Payout > 0 => SA2; contract advance billing valid?
 2,S12,K1 K2 K3,Stock count adjustment SC-2025-Q3-SITE-05,GJ-2025-0030641,"stock_count_sheet: counted by, tally vs recount, amended quantity + reason, third-party/customer stock; movements support?"

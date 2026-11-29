@@ -82,7 +82,7 @@ Parameters (from the company's own records/data): {"expense_second_approval": 50
 | Moncliff Cleaning Ltd | Correction of keying error | 1 | ['Aisha V. Blackwick'] |
 | Yargate Seals Ltd | Correction of keying error | 1 | ['Mei P. Hartson'] |
 
-## S3 [W1 W2 W4] Recurring manual-wire payees outside the supplier list with a SINGLE preparer (normal recurring payees have many)
+## S3 [W1 W2 W4 W5] Recurring manual-wire payees outside the supplier list with a SINGLE preparer (normal recurring payees have many)
 18 rows
 
 | payee | n | total | preparer | approvers | self_appr | kind | request_this |
@@ -192,9 +192,9 @@ Parameters (from the company's own records/data): {"expense_second_approval": 50
 ## S9a [SA1 SA2] Goods billed in the last quarter but shipped after year end (COGS relief 'on shipment ... for INV' dated later), by rep
 1 rows
 
-| rep | q4_booked | shipped_after_year_end | amount | share | request_this |
-|---|---|---|---|---|---|
-| Rafael N. Blackmore | 1614638 | 2 | 27594 | 0.01 | GJ-2025-0041419 |
+| rep | q4_booked | shipped_after_year_end | amount | share | request_this | early_entries |
+|---|---|---|---|---|---|---|
+| Rafael N. Blackmore | 1614638 | 2 | 27594 | 0.01 | GJ-2025-0041419 | ['GJ-2025-0040369', 'GJ-2025-0041419'] |
 
 ## S10 [SA4] Large credit notes (who keyed, who approved)
 15 rows
@@ -294,7 +294,7 @@ Parameters (from the company's own records/data): {"expense_second_approval": 50
 0 rows
 
 
-## PBC plan: 55 entries = 55 units (priority: count) {1: 29, 2: 19, 3: 5, 4: 2} -> plan.csv
+## PBC plan: 46 entries = 46 units (priority: count) {1: 29, 2: 10, 3: 5, 4: 2} -> plan.csv
 
 ## Recall check against the confirmed accusations
 
@@ -302,4 +302,5 @@ Parameters (from the company's own records/data): {"expense_second_approval": 50
 - HIT  Cyrus C. Halworth: S3:GJ-2025-0000884
 - HIT  Callum E. Northwood: S1:GJ-2025-0028954, S1:GJ-2025-0033888
 - HIT  Nora S. Keston: S8:GJ-2025-0020869
-- HIT  Emil K. Merwood: S6:GJ-2025-0001704, S6:GJ-2025-0003641
+- HIT  Emil K. Merwood: S6:GJ-2025-0001704
+- HIT  Clara N. Merwell: S3:GJ-2025-0003082

@@ -353,6 +353,7 @@ for e, m in entry_docs.items():
             F(pid_name(keyed)[0], "AMBER", "AP3 payment beneficiary account keyed manually", e, f"keyed by {keyed}", [])
 
 # ---------- EXPENSES ----------
+receipts_seen = defaultdict(set)  # (claimant, receipt no.) -> {(entry, claim doc, receipt doc)}
 for did, fn, t in by_kind["claim_form"]:
     who = fld(t, "Claimant")
     acct = fld(t, "Reimbursed to account")
@@ -371,6 +372,53 @@ for did, fn, t in by_kind["claim_form"]:
         line = next((l for l in lines if l[0] == mm.group(1)), None)
         if tot and line and float(line[4].replace(",", "")) - float(tot.group(1).replace(",", "")) > 0.01:
             F(who, "RED", "EXP2 claimed more than the receipt shows", e, f"line {line[0]} {line[2].strip()}: claimed {line[4]} vs receipt {tot.group(1)}", [did, d2])
+        rno = (re.search(r"Receipt No\.?\s*\|?\s*\n?\s*([A-Z]{0,3}-?\d{4,})", docs[d2][1]) or [0, ""])[1]
+        if rno:
+            receipts_seen[(who, rno)].add((e, did, d2))
+
+# E6: the same receipt number attached to two different claims of the same person
+for (who, rno), uses in receipts_seen.items():
+    if len({u[0] for u in uses}) >= 2:
+        for e, did, d2 in sorted(uses):
+            F(who, "RED", "EXP6 the same receipt claimed on two different claims", e, f"receipt {rno} is attached to {len({u[0] for u in uses})} claims",
+              [did, d2])
+
+# ---------- WIR5: an outside payee is paid into an account that is, or was, an employee's own payroll account ----------
+is_none = lambda s: not s or s.strip().lower() in ("none recorded", "-")
+for acct, p in payees.items():
+    owner = old_payroll_accts.get(acct, (None,))[0] or next((n for n, v in people.items() if v["payroll_acct"] == acct), None)
+    if not owner or p["name"] in by_name or p["name"] == owner or is_none(p["name"]):
+        continue
+    roles = party_role.get(p["name"], {}).get(owner, set())
+    ev = [p["doc"]] + ([old_payroll_accts[acct][2]] if acct in old_payroll_accts else []) + ([people[owner]["doc"]] if owner in people else [])
+    if is_declared(owner, p["name"]):
+        F(owner, "GREEN", "WIR5g payee paid into own former payroll account, interest DECLARED", p["name"], acct, ev)
+    elif roles & {"prepared the wire", "approved the wire", "requested the order", "signed the receipt (no stores log)"}:
+        F(owner, "RED", "WIR5 payee paid into this person's own (former) payroll account, and they handled the payments", p["name"],
+          f"{p['name']} paid into {acct} (payroll account of {owner}); roles: {sorted(roles)}; entries {sorted(party_entries.get(p['name'], ()))}", ev)
+    else:
+        F(owner, "AMBER", "WIR5a payee paid into this person's (former) payroll account, no role seen", p["name"], acct, ev)
+
+# ---------- SALES: SA2 the bonus depends on revenue in the wrong period ----------
+# early = the rep's last-quarter goods shipped after year end (free, from screens.py -> cutoff.json)
+# shortcut: assumes a quarterly incentive period matching the last fiscal quarter; widen if a statement's period differs
+cutoff = json.loads((D / "cutoff.json").read_text(encoding="utf-8")) if (D / "cutoff.json").exists() else {}
+for did, fn, t in by_kind["incentive_statement"]:
+    rep = (re.search(r"\nEmployee,([^\n]+)", t) or [0, ""])[1].strip()
+    rows = csv_rows(t, "Period,Prior year booked")
+    if not rep or not rows:
+        continue
+    num = lambda k: float((rows[0].get(k) or "0").replace(",", "") or 0)
+    target, booked, payout, credited = num("Target"), num("Booked"), num("Payout"), num("Credited after the period")
+    early = cutoff.get(rep, {})
+    adj = booked - credited - early.get("amount", 0)
+    if payout > 0 and adj < target and (early.get("amount", 0) or credited):
+        for e in early.get("entries", [])[:30] or [""]:
+            F(rep, "RED", "SA2 bonus paid although booked revenue minus early-billed and later-credited sales is below target", e,
+              f"booked {booked:,.0f} - credited {credited:,.0f} - shipped after year end {early.get('amount', 0):,.0f} = {adj:,.0f} < target {target:,.0f}; payout {payout:,.0f}", [did])
+    elif early.get("amount", 0):
+        F(rep, "AMBER", "SA1 billed before year end, shipped after (not bonus-critical)", early["entries"][0] if early.get("entries") else "",
+          f"{early['amount']:,.0f} shipped after year end; booked {booked:,.0f} vs target {target:,.0f}", [did])
 
 # ---------- output ----------
 order = {"RED": 0, "AMBER": 1, "GREEN": 2}

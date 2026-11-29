@@ -1,7 +1,7 @@
 {
  "P payroll ghosts": {
   "query": "ISA 240 fictitious employees payroll fraud audit procedures ghost employee",
-  "answer": "The sources indicate that ISA 240 emphasizes the auditor's responsibility to consider fraud in financial statement audits, including the need to design and perform audit procedures to respond to the risk of management override of controls. It highlights the importance of assigning specialized skills and knowledge to assist in assessing fraud risks, such as forensic and technology experts. The guidance also includes determining overall responses to address fraud risks, considering the accounting policies used by the entity, and incorporating unpredictability in the selection of audit procedures. The sources do not provide specific details on fictitious employees or payroll fraud audit procedures.",
+  "answer": "ISA 240 emphasizes the auditor's responsibility to consider fraud in an audit of financial statements, including designing and performing audit procedures to respond to the risk of management override of controls. It suggests incorporating an element of unpredictability in the selection of audit procedures and obtaining written representations from management relating to fraud. The sources do not provide specific audit procedures for detecting ghost employees, but they do indicate that auditors should assess the risks of material misstatement due to fraud and design appropriate audit responses.",
   "sources": [
    {
     "title": "Forensic - KPMG agentic corporate services",
@@ -9,20 +9,20 @@
     "snippet": "Accounting 18 Corporate Failures ISA 240 provides examples of management override of controls, which may lead to fraudulent financial reporting and indicates that individuals with specialised skills and knowledge be assigned tasks on the audit team to assist with assessing the identified risks of material misstatement due to fraud49. Such specialists may include forensic and technology experts. IS"
    },
    {
-    "title": "ISA 240 - The auditor\u2019s responsibilities relating to fraud | ACCA",
-    "url": "https://www.accaglobal.com/learning-and-events/audit-and-assurance/isa240-the-auditors-responsibilities-relating-to-fraud.html",
-    "snippet": "The course revisits the distinction between fraud and error, explores the auditor\u2019s role versus management\u2019s responsibilities, and highlights the importance of professional scepticism throughout the audit process. You will review key concepts such as the fraud triangle, common risk indicators, and effective audit responses when fraud is suspected. Through a combination of readings, practical video"
+    "title": "Auditor's Responsibility to Consider Fraud in an Audit of Financial Statements - ISA 240 | IAASB",
+    "url": "https://www.iaasb.org/consultations-projects/auditor-s-responsibility-consider-fraud-audit-financial-statements-isa-240",
+    "snippet": "+ Determine overall responses to address the risks of material misstatement due to fraud at the financial statement level and consider the assignment and supervision of personnel; consider the accounting policies used by the entity, and incorporate an element of unpredictability in the selection of the nature, timing and extent of the audit procedures to be performed;\n  + Design and perform audit "
    },
    {
     "title": "Auditor's Responsibility to Consider Fraud in an Audit of Financial Statements - ISA 240 | IAASB",
-    "url": "https://www.iaasb.org/consultations-projects/auditor-s-responsibility-consider-fraud-audit-financial-statements-isa-240",
+    "url": "https://www.ifac.org/consultations-projects/auditor-s-responsibility-consider-fraud-audit-financial-statements-isa-240",
     "snippet": "+ Determine overall responses to address the risks of material misstatement due to fraud at the financial statement level and consider the assignment and supervision of personnel; consider the accounting policies used by the entity, and incorporate an element of unpredictability in the selection of the nature, timing and extent of the audit procedures to be performed;\n  + Design and perform audit "
    }
   ]
  },
  "W payees and approvals": {
   "query": "ISA 240 journal entries approval override management fraud payments to fictitious vendor",
-  "answer": "According to the provided sources, fraudulent financial reporting often involves management override of controls, which can include recording fictitious journal entries to manipulate operating results or achieve other objectives. The International Standard on Auditing 240 (ISA 240) highlights that material misstatement of financial statements due to fraud often involves the manipulation of the financial reporting process by recording inappropriate or unauthorized journal entries. The sources also mention that management can override controls intentionally using techniques such as recording fictitious journal entries to manipulate financial results or achieve other objectives.",
+  "answer": "According to the provided sources, management can override controls to commit fraud by recording fictitious journal entries to manipulate operating results or achieve other objectives. The International Standard on Auditing 240 (ISA 240) highlights that fraudulent financial reporting often involves management intentionally recording fictitious journal entries. The revised standard emphasizes the need for auditors to recognize the manipulation of journal entries as a common method of perpetrating fraud and to treat risks arising from management's ability to override controls as significant risks of material misstatement due to fraud.",
   "sources": [
    {
     "title": "Comparison Matrix of ISA 240 (Revised); the Exposure Draft; and ...",
@@ -43,8 +43,13 @@
  },
  "S supplier links": {
   "query": "ISA 550 related parties undisclosed related party transactions auditor responsibilities",
-  "answer": "According to the sources, the auditor's responsibilities under ISA 550 related to undisclosed related party transactions include inquiring of management about the nature of significant transactions outside the entity's normal course of business and whether related parties could be involved, remaining alert for arrangements or other information that may indicate the existence of related party relationships or transactions that management has not previously identified or disclosed, inspecting bank and legal confirmations, minutes of meetings of shareholders and of those charged with governance, and performing risk assessment procedures to obtain an understanding of the controls management has established to identify related party relationships and transactions. The auditor is also required to make inquiries of management and others within the entity to assess the risks of material misstatement associated with related party relationships and transactions.",
+  "answer": "According to the provided sources, the auditor's responsibilities under ISA 550 related to undisclosed related party transactions include requesting management to identify all transactions with newly identified related parties, inquiring into the reasons for the failure of controls over related party relationships and transactions, performing substantive audit procedures on newly identified related parties or significant related party transactions, and remaining alert for arrangements or information that may indicate undisclosed related party relationships or transactions. The auditor is also required to review appropriate records or documents for significant and non-routine transactions that may indicate the existence of previously unidentified or undisclosed related party relationships and transactions, including bank and legal confirmations, minutes of meetings, and other relevant statutory records. The auditor must also be alert for significant transactions outside the normal course of business and make inquiries of management and others within the entity to obtain an understanding of the controls established to identify related party relationships and transactions.",
   "sources": [
+   {
+    "title": "INTERNATIONAL STANDARD ON AUDITING 550 RELATED PARTIES",
+    "url": "https://www.ibr-ire.be/docs/default-source/nl/documents/regelgeving-en-publicaties/rechtsleer/normen-en-aanbevelingen/isa-s/isa-en-update-2026/a031_2023-2024-iaasb-hb_isa-550.pdf?sfvrsn=f8847bdf_1",
+    "snippet": "(i) Request management to identify all transactions with the newly identified related parties for the auditor\u2019s further evaluation; and (ii) Inquire as to why the entity\u2019s controls over related party relationships and transactions failed to enable the identification or disclosure of the related party relationships or transactions;\n(c) Perform appropriate substantive audit procedures relating to su"
+   },
    {
     "title": "Related Parties - ISA 550 | IAASB",
     "url": "https://www.iaasb.org/consultations-projects/related-parties-isa-550",
@@ -54,17 +59,12 @@
     "title": "ISA 550, Related Parties - IAS Plus",
     "url": "https://iasplus.com/content/6d2cf8f4-cc7b-43e2-aec9-e6b077b02ba8",
     "snippet": "Draft contained a specific requirement for the auditor to review appropriate records or documents for transactions that are both significant and non-routine that may indicate the existence of previously unidentified or undisclosed related party relationships and transactions. It also proposed that this review should include a review of bank and legal confirmations, minutes of meetings of sharehold"
-   },
-   {
-    "title": "ISA 550 - Related parties | ACCA",
-    "url": "https://www.accaglobal.com/learning-and-events/audit-and-assurance/isa550-related-parties.html",
-    "snippet": "define related parties and related party transactions as per ISA 550 and IAS 24, and identify indicators of undisclosed relationships in audit engagements\n perform risk assessment procedures for related party relationships and design appropriate audit responses based on assessed risks\n analyse related party transactions for economic substance, legitimacy, and disclosure accuracy using case-based s"
    }
   ]
  },
  "A purchase-to-pay": {
   "query": "duplicate payment vendor bank account change fraud audit procedures ISA 240",
-  "answer": "According to ISA 240, auditors should apply substantive procedures to transactions occurring throughout the reporting period, with the extent of procedures reflecting the assessment of risks of material misstatement due to fraud. This includes using computer-assisted audit techniques for extensive testing of electronic transactions and account files, and performing further audit procedures on selected classes of transactions, account balances, or disclosures that were not determined to be material. Auditors may also incorporate an element of unpredictability in the selection of audit procedures and use automated tools and techniques to identify items for further investigation. ISA 240 emphasizes the importance of assigning individuals with specialized skills and knowledge, such as forensic and technology experts, to assist in assessing risks of material misstatement due to fraud.",
+  "answer": "According to ISA 240, auditors should apply substantive procedures to transactions occurring throughout the reporting period, with the extent of procedures reflecting the assessment of risks of material misstatement due to fraud. This includes using computer-assisted audit techniques for extensive testing of electronic transactions and account files, and performing further audit procedures on selected classes of transactions, account balances, or disclosures that were not determined to be material. Auditors may also incorporate an element of unpredictability in the selection of audit procedures and use forensic and technology experts to assist in assessing risks of material misstatement due to fraud.",
   "sources": [
    {
     "title": "INTERNATIONAL STANDARD ON AUDITING 240 THE AUDITOR'S ...",
@@ -85,7 +85,7 @@
  },
  "E expenses": {
   "query": "expense reimbursement fraud overstated receipts audit procedures",
-  "answer": "The sources indicate that fraud risks related to expenditures, especially those subject to statutory limits, can include overstated receipts in expense reimbursement schemes. The auditor's response to these risks should incorporate unpredictability in the selection of audit procedures to address the potential for management override of controls, particularly concerning the completeness of expenses. The ACFE report highlights expense reimbursement schemes as a common fraud method, with median losses in the Latin America and the Caribbean region being $250,000. The audit procedures should be designed to mitigate management bias and ensure the reliability of evidence provided by potentially compromised sources like the finance director.",
+  "answer": "The sources indicate that fraud risks related to expenditures, particularly expense reimbursement schemes, are a concern in audits. The auditor's response to these risks includes incorporating unpredictability in the selection of audit procedures to address the risk of material misstatement due to fraud, especially regarding the completeness of expenses. The ACFE report highlights expense reimbursement schemes as a common fraud method, with specific schemes like disbursement checks, payment tampering, and overstated expenses noted. The ACCA document emphasizes the need for auditors to be alert to management bias, particularly in revenue and expense areas, and to approach evidence provided by potentially involved parties with skepticism.",
   "sources": [
    {
     "title": "Proposed Statement on Auditing Standards (SAS) The Auditor's ...",
@@ -106,17 +106,17 @@
  },
  "SA sales cut-off": {
   "query": "ISA 240 presumed risk revenue recognition cut-off ISA 560 subsequent events credit notes after year end",
-  "answer": "The sources do not provide specific guidance on the presumed risk revenue recognition cut-off under ISA 240 or details on handling credit notes after year-end under ISA 560. However, the PwC SEC Volume mentions that subsequent events footnotes may be required in financial statements for transactions post-completion, and the Illustrative Annual Financial Statements under HKFRS indicate a rebuttable presumption for significant credit risk increase when payments are more than 30 days past due. The sources do not settle the question of presumed risk revenue recognition cut-off or specific handling of credit notes after year-end.",
+  "answer": "The sources indicate that subsequent events, including credit notes after year-end, may require disclosures in financial statements. For revenue recognition cut-off, the sources do not provide specific guidance but mention that revenue from sales of electronic products and construction contracts is recognized over time. The sources also highlight that a significant increase in credit risk, presumed if payments are 30 days past due, requires recognition of lifetime expected credit losses unless rebutted. The sources do not provide a definitive answer regarding the presumed risk revenue recognition cut-off or specific details on ISA 240 and ISA 560.",
   "sources": [
-   {
-    "title": "Basis for Conclusions: ISA 560 (Redrafted), Subsequent Events | IAASB",
-    "url": "https://www.iaasb.org/publications/basis-conclusions-isa-560-redrafted-subsequent-events",
-    "snippet": "Home Home\n\n# Basis for Conclusions: ISA 560 (Redrafted), Subsequent Events\n\nIAASB\n\n| Basis for Conclusions\n\nEnglish\n\nAll available Translation:\n\n Italian\n\nDon't see your language? Request permission to translate\n\nImage\n\nDownload (92.18 KB)\n\nCopyright \u00a9 2026 The International Federation of Accountants (IFAC). All rights reserved.\n\n#### Related Resources [...] 2026 Handbook of International Quality "
-   },
    {
     "title": "PwC SEC Volume",
     "url": "https://viewpoint.pwc.com/content/dam/pwc-madison/ditaroot/us/en/pwc/pwc_sec_volume/assets/secvolume0926.pdf",
     "snippet": "30, 2026 Form 10-Q will include Company B's pre-consummation historical financial statements. Both companies should consider including a subsequent events footnote describing the transaction. [Editor's note: The analysis would be the same if Company A was a shell company, calendar year-end, SEC registrant.] .44 Where can I find the guidance with respect to significance testing for business acquisi"
+   },
+   {
+    "title": "VALUE IFRS Plc",
+    "url": "https://www.pwc.com/ee/et/home/majaastaaruanded/VALUE_IFRS_Plc_2023_Final_23_Aug.pdf",
+    "snippet": "expectations Loans for which a significant increase in credit risk has occurred compared to original expectations; a significant increase in credit risk is presumed if interest and/or principal repayments are 30 days past due (see above in more detail) Interest and/or principal repayments are 60 days past due or it becomes probable a customer will enter bankruptcy Interest and/or principal repayme"
    },
    {
     "title": "Illustrative Annual Financial Statements",
@@ -127,7 +127,7 @@
  },
  "K stock counts": {
   "query": "ISA 501 attendance at physical inventory counting audit evidence",
-  "answer": "According to ISA 501, the auditor is required to obtain sufficient appropriate audit evidence regarding the existence and condition of inventory by attending physical inventory counting if inventory is material to the financial statements, unless attendance is impracticable. Factors such as the nature and location of the inventory, or threats to the safety of the auditor, may render attendance impracticable. If attendance is impracticable, alternative sufficient appropriate audit evidence must be obtained, such as through another auditor's report or inspecting inventory documentation. If such alternatives are not available and inventory is material, a limitation of scope may be reported in the audit.",
+  "answer": "According to ISA 501, if inventory is material to the financial statements, the auditor is required to obtain sufficient appropriate audit evidence regarding the existence and condition of inventory by attending physical inventory counting unless it is impracticable. Factors such as the nature and location of the inventory, including threats to the safety of the auditor, may make attendance impracticable. However, general inconvenience, difficulty, time, or cost to the auditor are not considered impracticable factors. If attendance is impracticable, the auditor must consider alternative sufficient appropriate audit evidence. If such evidence is not available and inventory is material, this may result in a limitation of scope in the audit report.",
   "sources": [
    {
     "title": "INTERNATIONAL STANDARD ON AUDITING 501 AUDIT EVIDENCE\u2014SPECIFIC CONSIDERATIONS FOR SELECTED ITEMS",
@@ -148,10 +148,10 @@
  },
  "C capitalisation": {
   "query": "IAS 16 capitalisation criteria expenses recorded as assets fraud ISA 240 journal entry testing",
-  "answer": "According to the sources, there is a risk that capitalised amounts into non-current assets are not correct due to potential misidentification of capital and revenue expenditure. IAS 16 requires that each part of an item of property, plant and equipment with a significant cost must be depreciated separately. The auditor must ensure that revenue expenditure is correctly identified and accounted for separately from capital expenditure. Under ISA 240, the auditor must consider the risks of material misstatement associated with the expenditure, including the risk that components of each warehouse have not been treated as separate components and depreciated over a specific useful life. The sources do not provide a definitive answer on specific journal entries for testing fraud related to capitalisation criteria.",
+  "answer": "According to the sources, auditors must ensure that capital and revenue expenditures are correctly identified and accounted for separately under IAS 16 Property, Plant and Equipment. There is a risk that capitalised amounts into non-current assets are incorrect, and the auditor must understand the movement of these expenditures to mitigate material misstatement risks. ISA 240 (UK and Ireland) outlines the auditor's responsibility for fraud, including the rebuttable presumption of fraud risk for revenue recognition. The sources also mention that subsequent expenditure is capitalised only if it is probable that future economic benefits will flow to the Group, and depreciation is calculated to write off the cost of property, plant and equipment. The sources do not provide a definitive answer to specific journal entry testing for fraud under ISA 240.",
   "sources": [
    {
-    "title": "Answers - ACCA Global",
+    "title": "Answers",
     "url": "https://www.accaglobal.com/content/dam/ACCA_Global/Students/prof/p7/p7irl-2016-jun-a.pdf",
     "snippet": "for the large increase must be carefully considered. As part of our audit work we will need to ensure that we understand how all of this movement has occurred as there are several risks of material misstatement associated with the expenditure. First, there is a risk that the amounts capitalised into non-current assets are not correct in that capital and revenue expenditure may not have been correc"
    },
@@ -161,15 +161,15 @@
     "snippet": "[IAS 16.41, 71] Any gain or loss on disposal of an item of property, plant and equipment is recognised in profit or loss. ii. Subsequent expenditure [IAS 16.13] Subsequent expenditure is capitalised only if it is probable that the future economic benefits associated with the expenditure will flow to the Group. iii. Depreciation [IAS 16.53, 58, 60], IAS 16.73(b) Depreciation is calculated to write "
    },
    {
-    "title": "Illustrative Annual Financial Statements",
-    "url": "https://assets.kpmg.com/content/dam/kpmgsites/cn/pdf/en/2025/10/illustrative-annual-financial-statements-under-hkfrs-202512.pdf.coredownload.inline.pdf",
-    "snippet": "entry go - an expense or an asset? The Committee highlighted that an entity recognises a liability only when both of the following tests are met: \u2022 Test 1: Does the commitment give rise to a constructive obligation? \u2022 Test 2: Are the criteria to recognise a liability all met? This assessment may require significant judgement based on the specific facts and circumstances at each reporting date. Und"
+    "title": "Answers",
+    "url": "https://www.accaglobal.com/content/dam/acca/global/PDF-students/acca/p7/exampapers/irl/SD19_AAAIRL_Answers.pdf",
+    "snippet": "Given the difficulties faced by companies in identifying fraud, it is often the case that fraud is discovered by accident or through whistle-blowers and when this happens, it is common for companies to ask why auditors did not discover the fraud during their audit. ISA (Ireland) 240 states that when the auditor is conducting an audit in accordance with ISAs they are responsible for obtaining reaso"
    }
   ]
  },
  "AUTH authority": {
   "query": "segregation of duties ISO 27001 Annex A 5.3 access control GoBD traceability of bookkeeping changes",
-  "answer": "The sources indicate that segregation of duties is a critical aspect of access control within the context of ISO 27001 Annex A 5.3. The ISO/IEC JTC 1/SC 27 N16488 document mentions that conflicting duties and areas of responsibility should be segregated, and that WG1 is responsible for defining information security roles and responsibilities. The ISO/IEC 27001 document outlines a set of controls covering various domains, including access control. The KPMG document emphasizes the importance of segregation of duties in mitigating fraud risk and ensuring compliance with regulations like SOX and GLB. However, specific details about traceability of bookkeeping changes are not provided in the sources.",
+  "answer": "The sources indicate that segregation of duties is a critical component in mitigating fraud risk and ensuring compliance with relevant regulations such as SOX, GLB, HIPAA, and others. ISO/IEC 27001 Annex A 5.3 access control emphasizes the importance of clearly defined information security roles and responsibilities, including segregation of duties, although it does not directly address the traceability of bookkeeping changes. The KPMG document highlights the role of segregation of duties in access right concept development and compliance with regulations, suggesting that it helps decrease the likelihood of fraud and ensures lasting compliance through optimized processes and risk-based operations. The sources do not provide a definitive answer regarding the traceability of bookkeeping changes.",
   "sources": [
    {
     "title": "ISO/IEC JTC 1/SC 27 N16488",

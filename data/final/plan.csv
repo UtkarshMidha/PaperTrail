@@ -9,16 +9,16 @@ priority,screen,rules,subject,entry,check
 1,S1,S1 S2 A5,Quormont Radiation Electronics Co,GJ-2025-0081963,"payment_instruction account vs vendor_master; vendor_change_history: who filed the bank notice, holder of the new account -> then the filer's payslip"
 1,S1,S1 S2 A5,Ostway Bearings Inc,GJ-2025-0232449,"payment_instruction account vs vendor_master; vendor_change_history: who filed the bank notice, holder of the new account -> then the filer's payslip"
 1,S1,S1 S2 A5,Dorley Legal Services Co,GJ-2025-0145951,"payment_instruction account vs vendor_master; vendor_change_history: who filed the bank notice, holder of the new account -> then the filer's payslip"
-1,S3,W1 W2 W4,Braxpoint Counsel,GJ-2025-0012026,payee_setup: address as keyed + entered by; registry_extract: real address/owners; journal_voucher: approval recorded by -> then the preparer's payslip
-1,S3,W1 W2 W4,Camvard Research,GJ-2025-0008188,payee_setup: address as keyed + entered by; registry_extract: real address/owners; journal_voucher: approval recorded by -> then the preparer's payslip
-1,S3,W1 W2 W4,Jormere Ventures,GJ-2025-0013224,payee_setup: address as keyed + entered by; registry_extract: real address/owners; journal_voucher: approval recorded by -> then the preparer's payslip
-1,S3,W1 W2 W4,Northmont Associates,GJ-2025-0012327,payee_setup: address as keyed + entered by; registry_extract: real address/owners; journal_voucher: approval recorded by -> then the preparer's payslip
-1,S3,W1 W2 W4,Wexbar Advisors,GJ-2025-0016789,payee_setup: address as keyed + entered by; registry_extract: real address/owners; journal_voucher: approval recorded by -> then the preparer's payslip
-1,S3,W1 W2 W4,Ravwick Valuers,GJ-2025-0009584,payee_setup: address as keyed + entered by; registry_extract: real address/owners; journal_voucher: approval recorded by -> then the preparer's payslip
-1,S3,W1 W2 W4,Galiton Ventures,GJ-2025-0008996,payee_setup: address as keyed + entered by; registry_extract: real address/owners; journal_voucher: approval recorded by -> then the preparer's payslip
-1,S3,W1 W2 W4,Holgate Engineering Society,GJ-2025-0083931,payee_setup: address as keyed + entered by; registry_extract: real address/owners; journal_voucher: approval recorded by -> then the preparer's payslip
-1,S3,W1 W2 W4,Yarland Laboratories,GJ-2025-0066382,payee_setup: address as keyed + entered by; registry_extract: real address/owners; journal_voucher: approval recorded by -> then the preparer's payslip
-1,S3,W1 W2 W4,Nevford Holdings,GJ-2025-0051755,payee_setup: address as keyed + entered by; registry_extract: real address/owners; journal_voucher: approval recorded by -> then the preparer's payslip
+1,S3,W1 W2 W4 W5,Braxpoint Counsel,GJ-2025-0012026,payee_setup: address as keyed + entered by; registry_extract: real address/owners; journal_voucher: approval recorded by -> then the preparer's payslip
+1,S3,W1 W2 W4 W5,Camvard Research,GJ-2025-0008188,payee_setup: address as keyed + entered by; registry_extract: real address/owners; journal_voucher: approval recorded by -> then the preparer's payslip
+1,S3,W1 W2 W4 W5,Jormere Ventures,GJ-2025-0013224,payee_setup: address as keyed + entered by; registry_extract: real address/owners; journal_voucher: approval recorded by -> then the preparer's payslip
+1,S3,W1 W2 W4 W5,Northmont Associates,GJ-2025-0012327,payee_setup: address as keyed + entered by; registry_extract: real address/owners; journal_voucher: approval recorded by -> then the preparer's payslip
+1,S3,W1 W2 W4 W5,Wexbar Advisors,GJ-2025-0016789,payee_setup: address as keyed + entered by; registry_extract: real address/owners; journal_voucher: approval recorded by -> then the preparer's payslip
+1,S3,W1 W2 W4 W5,Ravwick Valuers,GJ-2025-0009584,payee_setup: address as keyed + entered by; registry_extract: real address/owners; journal_voucher: approval recorded by -> then the preparer's payslip
+1,S3,W1 W2 W4 W5,Galiton Ventures,GJ-2025-0008996,payee_setup: address as keyed + entered by; registry_extract: real address/owners; journal_voucher: approval recorded by -> then the preparer's payslip
+1,S3,W1 W2 W4 W5,Holgate Engineering Society,GJ-2025-0083931,payee_setup: address as keyed + entered by; registry_extract: real address/owners; journal_voucher: approval recorded by -> then the preparer's payslip
+1,S3,W1 W2 W4 W5,Yarland Laboratories,GJ-2025-0066382,payee_setup: address as keyed + entered by; registry_extract: real address/owners; journal_voucher: approval recorded by -> then the preparer's payslip
+1,S3,W1 W2 W4 W5,Nevford Holdings,GJ-2025-0051755,payee_setup: address as keyed + entered by; registry_extract: real address/owners; journal_voucher: approval recorded by -> then the preparer's payslip
 1,S4,P1 P2 P3 P4,Anya M. Caldton,GJ-2025-0054593,"personnel_file: record created by, HR hire action?, household; account_holder of the paid account; timesheet hours -> then the creator's payslip"
 1,S4,P1 P2 P3 P4,Grace P. Hartwood,GJ-2025-0123976,"personnel_file: record created by, HR hire action?, household; account_holder of the paid account; timesheet hours -> then the creator's payslip"
 1,S4,P1 P2 P3 P4,Alex V. Fairmore,GJ-2025-0123423,"personnel_file: record created by, HR hire action?, household; account_holder of the paid account; timesheet hours -> then the creator's payslip"
@@ -42,29 +42,14 @@ priority,screen,rules,subject,entry,check
 1,S4,P1 P2 P3 P4,Tara H. Fenridge,GJ-2025-0160336,"personnel_file: record created by, HR hire action?, household; account_holder of the paid account; timesheet hours -> then the creator's payslip"
 1,S4,P1 P2 P3 P4,Avery B. Halcombe,GJ-2025-0055745,"personnel_file: record created by, HR hire action?, household; account_holder of the paid account; timesheet hours -> then the creator's payslip"
 2,S6,E2,Dev B. Dunson,GJ-2025-0008532,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
-2,S6,E2,Dev B. Dunson,GJ-2025-0011978,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
 2,S6,E2,Amara M. Ashby,GJ-2025-0013709,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
-2,S6,E2,Amara M. Ashby,GJ-2025-0018602,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
 2,S6,E2,Nico J. Ashfield,GJ-2025-0012615,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
-2,S6,E2,Nico J. Ashfield,GJ-2025-0029745,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
-2,S6,E2,Quinn F. Halbrook,GJ-2025-0012529,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
-2,S6,E2,Quinn F. Halbrook,GJ-2025-0015271,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
-2,S6,E2,Chloe F. Stockwell,GJ-2025-0014436,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
-2,S6,E2,Chloe F. Stockwell,GJ-2025-0017333,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
-2,S6,E2,Bianca P. Fenmore,GJ-2025-0012232,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
-2,S6,E2,Bianca P. Fenmore,GJ-2025-0028060,claim_form lines vs expense_receipt totals (OCR scans); expense_claims_list for repeats; repaid?
-2,S6c,E6,Amara M. Ashby,GJ-2025-0072047,same receipt number / merchant / date on both claims
-2,S6c,E6,Amara M. Ashby,GJ-2025-0267539,same receipt number / merchant / date on both claims
-2,S6c,E6,Amara M. Ashby,GJ-2025-0119579,same receipt number / merchant / date on both claims
-2,S6c,E6,Amara M. Ashby,GJ-2025-0304643,same receipt number / merchant / date on both claims
-2,S6c,E6,Dev B. Dunson,GJ-2025-0089037,same receipt number / merchant / date on both claims
-2,S6c,E6,Dev B. Dunson,GJ-2025-0174775,same receipt number / merchant / date on both claims
-2,S6c,E6,Sofia M. Thornton,GJ-2025-0107533,same receipt number / merchant / date on both claims
-2,S6c,E6,Sofia M. Thornton,GJ-2025-0194473,same receipt number / merchant / date on both claims
-2,S6c,E6,Alex R. Stockby,GJ-2025-0044180,same receipt number / merchant / date on both claims
-2,S6c,E6,Alex R. Stockby,GJ-2025-0363829,same receipt number / merchant / date on both claims
-2,S6c,E6,Anya J. Carrwell,GJ-2025-0110299,same receipt number / merchant / date on both claims
-2,S6c,E6,Anya J. Carrwell,GJ-2025-0134947,same receipt number / merchant / date on both claims
+2,S6c,E6,Amara M. Ashby,GJ-2025-0072047,same receipt number / merchant / date on both claims (EXP6)
+2,S6c,E6,Amara M. Ashby,GJ-2025-0267539,same receipt number / merchant / date on both claims (EXP6)
+2,S6c,E6,Amara M. Ashby,GJ-2025-0119579,same receipt number / merchant / date on both claims (EXP6)
+2,S6c,E6,Amara M. Ashby,GJ-2025-0304643,same receipt number / merchant / date on both claims (EXP6)
+2,S6c,E6,Dev B. Dunson,GJ-2025-0089037,same receipt number / merchant / date on both claims (EXP6)
+2,S6c,E6,Dev B. Dunson,GJ-2025-0174775,same receipt number / merchant / date on both claims (EXP6)
 2,S9,SA1 SA2,Chloe A. Marlstead,GJ-2025-0423372,"dispatch shipped after year end / release overridden; contract; incentive statement: target vs booked, payout"
 2,S9,SA1 SA2,Sofia M. Thornton,GJ-2025-0413264,"dispatch shipped after year end / release overridden; contract; incentive statement: target vs booked, payout"
 2,S9,SA1 SA2,Dana R. Northwood,GJ-2025-0396903,"dispatch shipped after year end / release overridden; contract; incentive statement: target vs booked, payout"
