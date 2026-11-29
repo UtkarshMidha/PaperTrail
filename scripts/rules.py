@@ -469,8 +469,8 @@ for e, m in entry_docs.items():
 pid_name_of = {v["pid"]: n for n, v in people.items() if v.get("pid")}
 paid_to = defaultdict(list)  # employee person ID -> [(entry, account, payslip doc)]
 for did, fn, t in by_kind["payslip"]:
-    who_pid = (re.search(r"Person ID\s*\|?\s*\n?\s*(p-\d+)", t) or [0, ""])[1]
-    a = (re.search(r"Paid to account\s*\|?\s*\n?\s*(ACCT-\d+)", t) or [0, ""])[1]
+    who_pid = (re.search(r"(?i)Person ID\s*\|?\s*\n?\s*(p-\d+)", t) or [0, ""])[1]  # PDF payslips print labels in capitals
+    a = (re.search(r"(?i)Paid to account\s*\|?\s*\n?\s*(ACCT-\d+)", t) or [0, ""])[1]
     e = next((x for x, mm in entry_docs.items() if did in mm.values()), "")
     if who_pid and a:
         paid_to[who_pid].append((e, a, did))
