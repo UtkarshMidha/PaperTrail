@@ -16,7 +16,8 @@ EXT = {"application/pdf": ".pdf", "image/jpeg": ".jpg", "image/png": ".png", "te
 
 
 def _req(method, path, body=None, key=None, raw=False):
-    token = (ROOT / os.environ.get("PT_TOKEN", "teamtoken.txt")).read_text().strip()
+    tok = os.environ.get("PT_TOKEN") or ("practicetoken.txt" if path.startswith("/api/practice/") and (ROOT / "practicetoken.txt").exists() else "teamtoken.txt")
+    token = (ROOT / tok).read_text().strip()  # practice may run on its own key (practicetoken.txt)
     for attempt in range(6):
         req = urllib.request.Request(BASE + path, method=method, data=None if body is None else json.dumps(body).encode())
         req.add_header("Authorization", f"Bearer {token}")
