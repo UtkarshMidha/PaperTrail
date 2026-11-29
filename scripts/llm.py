@@ -7,7 +7,7 @@ Routing (cheapest model that is good enough first; a bigger model only to break 
 Every call appends one line to data/<ds>/runlog.jsonl, so the UI can show units and tokens per accusation.
 Key: GEMINI_API_KEY in .env (git-ignored).
 """
-import base64, http.client, json, os, sys, time, urllib.error, urllib.request
+import base64, http.client, json, os, random, sys, time, urllib.error, urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -53,7 +53,8 @@ def generate(ds, model, parts, purpose, ref="", schema=None):
     if schema:
         cfg.update(responseMimeType="application/json", responseSchema=schema)
     body = json.dumps({"contents": [{"role": "user", "parts": parts}], "generationConfig": cfg}).encode()
-    for attempt in range(6):
+    t0, throttled = time.time(), 0
+    for attempt in range(8):
         req = urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent", body,
                                      {"Content-Type": "application/json", "x-goog-api-key": _key()})
         try:
@@ -61,16 +62,18 @@ def generate(ds, model, parts, purpose, ref="", schema=None):
                 j = json.loads(r.read())
             break
         except urllib.error.HTTPError as e:
-            if e.code not in (429, 500, 503) or attempt == 5:
+            if e.code not in (429, 500, 503) or attempt == 7:
                 raise RuntimeError(f"Gemini {model} HTTP {e.code}: {e.read().decode()[:300]}")
-            time.sleep(int(e.headers.get("Retry-After") or 5 * 2 ** attempt))
+            throttled += e.code == 429
+            time.sleep(int(e.headers.get("Retry-After") or min(20, 2 * 2 ** attempt)) + random.random())  # capped, jittered
         except (urllib.error.URLError, TimeoutError, http.client.HTTPException, ConnectionError):
-            if attempt == 5:
+            if attempt == 7:
                 raise
-            time.sleep(5 * 2 ** attempt)
+            time.sleep(min(20, 2 * 2 ** attempt) + random.random())
     u = j.get("usageMetadata", {})
     tin, tout = u.get("promptTokenCount", 0), u.get("candidatesTokenCount", 0) + u.get("thoughtsTokenCount", 0)
     pin, pout = PRICE.get(model, (0, 0))
-    log(ds, kind="llm", model=model, purpose=purpose, ref=ref, tokens_in=tin, tokens_out=tout, usd=round((tin * pin + tout * pout) / 1e6, 6))
+    log(ds, kind="llm", model=model, purpose=purpose, ref=ref, tokens_in=tin, tokens_out=tout, usd=round((tin * pin + tout * pout) / 1e6, 6),
+        seconds=round(time.time() - t0, 2), throttled=throttled)
     text = "".join(p.get("text", "") for p in j["candidates"][0]["content"]["parts"]).strip()
     return json.loads(text) if schema else text

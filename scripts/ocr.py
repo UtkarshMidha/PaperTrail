@@ -8,7 +8,7 @@ So every scan is read once by the cheapest model, and only the scans a verdict d
 read (2 of 3 must agree, the larger model breaks a tie). A scan that fails confirmation is withdrawn (.disagree.txt)
 and never used by rules.py; review.py will not accept a case resting on an unconfirmed scan. 0 PBC units.
 """
-import json, re, sys
+import json, os, re, sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from llm import ROUTES, generate, image_part
@@ -24,7 +24,7 @@ SMALL, MID, BIG = ROUTES["ocr"]
 
 def images(path):
     if path.suffix.lower() == ".pdf":
-        import fitz
+        import pymupdf as fitz
         with fitz.open(path) as pdf:
             return [image_part(pg.get_pixmap(dpi=150).tobytes("png"), "image/png") for pg in pdf]
     return [image_part(path.read_bytes(), {".png": "image/png"}.get(path.suffix.lower(), "image/jpeg"))]
@@ -65,7 +65,7 @@ if __name__ == "__main__":
     D = ROOT / "data" / ds
     (D / "ocr").mkdir(exist_ok=True)
     src = lambda did: next((D / "docs").glob(f"{did}.*"), None)
-    pool = ThreadPoolExecutor(6)
+    pool = ThreadPoolExecutor(int(os.environ.get("OCR_WORKERS", "12")))  # measured: 89 scans in 13 s, no 429s
     if args[:1] == ["--eval"]:
         model, done = args[1], [f for f in sorted((D / "ocr").glob("doc-*.txt")) if "agree" in f.read_text(encoding="utf-8")[:120]]
         ok = list(pool.map(lambda f: amounts(generate(ds, model, images(src(f.stem)) + [{"text": PROMPT}], "ocr-eval", f.stem))

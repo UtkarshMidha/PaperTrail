@@ -36,7 +36,7 @@ def text(path):
                 out.append(b)
         return "\n".join(out)
     if ext == ".pdf":
-        import fitz  # PyMuPDF
+        import pymupdf as fitz
         with fitz.open(p) as pdf:
             t = "\n".join(pg.get_text() for pg in pdf)
             pages = len(pdf)

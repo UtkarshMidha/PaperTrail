@@ -130,6 +130,10 @@ def index(ds):
 if __name__ == "__main__":
     ds, args = sys.argv[1], sys.argv[2:]
     assert ds in ("practice", "final")
+    try:  # text extraction runs right after the paid request: fail before spending units, not after
+        import lxml, pymupdf  # noqa: F401
+    except ImportError as e:
+        sys.exit(f"{e.name} is missing in {sys.executable}. Run: \"{sys.executable}\" -m pip install -r requirements.txt  (no units were spent)")
     pf = ROOT / "data" / ds / "plan.csv"
     if pf.exists():
         import csv
