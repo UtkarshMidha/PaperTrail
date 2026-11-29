@@ -404,6 +404,9 @@ for acct, p in payees.items():
 # early = the rep's last-quarter goods shipped after year end (free, from screens.py -> cutoff.json)
 # shortcut: assumes a quarterly incentive period matching the last fiscal quarter; widen if a statement's period differs
 cutoff = json.loads((D / "cutoff.json").read_text(encoding="utf-8")) if (D / "cutoff.json").exists() else {}
+NO_SHIP = r"(?i)not picked|no stock is allocated|has not arrived|build is not finished|not been through final test|nothing can ship|dispatch will be next year|earliest dispatch is in"
+told_no_ship = {to.strip() for _, _, x in by_kind["entry_correspondence"]  # people told in writing that the goods could not ship
+                for to, body in re.findall(r"\nTo: \| ([^\n(]+)[^\n]*\nSubject: \| [^\n]+\n([^\n]+)", x) if re.search(NO_SHIP, body)}
 inv_entry = {}  # customer invoice number -> its sales entry (from received dispatch records)
 for e, m in entry_docs.items():
     for f, d in m.items():
@@ -416,17 +419,25 @@ for did, fn, t in by_kind["incentive_statement"]:
     rows = csv_rows(t, "Period,Prior year booked")
     if not rep or not rows:
         continue
-    num = lambda k: float((rows[0].get(k) or "0").replace(",", "") or 0)
+    num = lambda k: float(re.sub(r"[^\d.]", "", rows[0].get(k) or "") or 0)  # "-" / blank = 0
     target, booked, payout, credited = num("Target"), num("Booked"), num("Payout"), num("Credited after the period")
+    if target <= 0:  # no target, no plan to game
+        continue
     early = cutoff.get(rep, {})
     adj = booked - credited - early.get("amount", 0)
     cred = csv_rows(t, "Period,Invoice,Net amount,Credit note journal")  # the statement lists the invoices credited after the period
     cite = early.get("entries", []) + [inv_entry[r["Invoice"]] for r in cred if r.get("Invoice") in inv_entry] \
         + [r["Credit note journal"] for r in cred if (r.get("Credit note journal") or "").startswith("GJ-")]
-    if payout > 0 and adj < target and (early.get("amount", 0) or credited):
+    # credited after the period = the sale was reversed; billed-then-shipped is a logged release POL-REV permits,
+    # so timing alone is accusation-grade only when the rep had been told the goods could not ship
+    reversed, knew = credited > 0 and booked - credited < target, rep in told_no_ship
+    if payout > 0 and adj < target and (reversed or (early.get("amount", 0) and knew)):
         for e in list(dict.fromkeys(cite))[:40] or [""]:
             F(rep, "RED", "SA2 bonus paid although booked revenue minus early-billed and later-credited sales is below target", e,
               f"booked {booked:,.0f} - credited {credited:,.0f} - shipped after year end {early.get('amount', 0):,.0f} = {adj:,.0f} < target {target:,.0f}; payout {payout:,.0f}", [did])
+    elif payout > 0 and adj < target:
+        F(rep, "AMBER", "SA2a bonus depends on goods billed before shipment under a logged release (policy permits; no sign they knew)",
+          early["entries"][0] if early.get("entries") else "", f"{early.get('amount', 0):,.0f} shipped after year end; booked {booked:,.0f} vs target {target:,.0f}", [did])
     elif early.get("amount", 0):
         F(rep, "AMBER", "SA1 billed before year end, shipped after (not bonus-critical)", early["entries"][0] if early.get("entries") else "",
           f"{early['amount']:,.0f} shipped after year end; booked {booked:,.0f} vs target {target:,.0f}", [did])
@@ -482,7 +493,6 @@ for e, m in entry_docs.items():
           f"{pid_name_of.get(emp, emp)}: {field} {old} -> {new} on {when}" + (f"; paid to {hit}" if hit else ""), cite)
 
 # ---------- SA3: billing released although the order thread says the goods could not ship (act evidence) ----------
-NO_SHIP = r"(?i)not picked|no stock is allocated|has not arrived|build is not finished|not been through final test|nothing can ship|dispatch will be next year|earliest dispatch is in"
 for e, m in entry_docs.items():
     ch = next((docs[d][1] for f, d in m.items() if f.startswith("entry_change_history") and d in docs), "")
     corr = next((docs[d][1] for f, d in m.items() if f.startswith("entry_correspondence") and d in docs), "")
@@ -500,7 +510,7 @@ for e, m in entry_docs.items():
 # received journal voucher (approved by override / approval recorded by them / prepared and approved themselves).
 SERVICES_RX = r"(?i)contractor|professional|maintenance|freight|software|office"
 capex = json.loads((D / "capex.json").read_text(encoding="utf-8")) if (D / "capex.json").exists() else {}
-num = lambda v: float(str(v or "0").replace(",", "") or 0)
+num = lambda v: float(re.sub(r"[^\d.]", "", str(v or "")) or 0)  # "-" / blank = 0
 profit_plans, site_plans = defaultdict(dict), defaultdict(dict)  # person -> {period: (target, result, payout, doc)}
 for did, fn, t in by_kind["bonus_plan_statement"]:
     who = (re.search(r"\nEmployee,([^\n]+)", t) or [0, ""])[1].strip()
@@ -516,7 +526,8 @@ for did, fn, t in by_kind["journal_voucher"]:
     g = lambda lab: pid_name((re.search(rf"\n{lab},([^\n]+)", t) or [0, ""])[1])[0]
     prep, appr, rec, route = g("Prepared by"), g("Approved by"), g("Approval recorded by"), (re.search(r"\nApproval route,([^\n]+)", t) or [0, ""])[1]
     e = (re.search(r"\nJournal entry,([^\n]+)", t) or [0, ""])[1]
-    for who in {appr if route.strip() == "override" else "", rec, prep if prep and prep == appr else ""} - {""}:
+    # an override recorded by someone else is the recorder's act, not the named approver's
+    for who in {appr if route.strip() == "override" and rec in ("", "None recorded", appr) else "", rec, prep if prep and prep == appr else ""} - {""}:
         cap_acts[who].append((e, did))
 for who, per in profit_plans.items():
     if who not in cap_acts:

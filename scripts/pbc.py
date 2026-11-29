@@ -83,8 +83,12 @@ def sync_docs(ds, entries=None):
                 seen[d["document_id"]] = d
     n = 0
     prio = {k: i for i, k in enumerate(ORDER)}  # most valuable kinds first, so analysis can start on partial data
+    stop = time.time() + float(os.environ.get("PT_MINUTES", "0")) * 60  # PT_MINUTES: stop cleanly between documents (resume later)
     for d in sorted(seen.values(), key=lambda d: prio.get(d["filename"].split("-")[0], len(prio))):
         f = doc_dir / f"{d['document_id']}{EXT.get(d['content_type'], '.bin')}"
+        if os.environ.get("PT_MINUTES") and time.time() > stop and not f.exists():
+            print(f"stopped after {os.environ['PT_MINUTES']} minutes: run --sync again to continue")
+            break
         if not f.exists():
             data, hdr = _req("GET", d["download_path"], raw=True)
             want = {k.lower(): v for k, v in hdr.items()}.get("x-content-sha256", "").lower()

@@ -21,11 +21,13 @@ LOOKALIKES = """Innocent look-alikes and traps (if one applies, the verdict is h
 - duplicate voided before payment, refunded, or explained by staged billing; correction of a keying error
 - the clerk who only keyed or paid an entry; an approver whose name someone else recorded
 - rehire, withdrawn resignation or accrued-leave payout; approval inside a delegation window
-- whole-amount allowances under a limit; overclaims queried and repaid; service orders that never ship
+- whole-amount allowances under a limit; expense overclaims the employee repaid after a query; service orders that never ship
+- goods billed before shipment under a logged release that then shipped (a bonus clawback the plan computes is its control, not an explanation)
 - related supplier where the employee had no role in its orders, receipts or payments; a name match alone
 - capitalisation moved back, or equipment accrual with an asset number; count correction with the reason on file"""
 STANDARD = """Accuse only if ALL hold: one person; >= 2 independent identifiers (home address, household member, bank account,
-keyed/entered/created/recorded-by, registry ownership, ID on ledger line AND on the document); the person acted in the
+keyed/entered/created/recorded-by, registry ownership, ID on ledger line AND on the document, sender of the message that
+gave the instruction or figures, named on their own bonus or incentive statement); the person acted in the
 cited entries; no look-alike applies; for 'books made to look better' a written policy is breached."""
 SCHEMA = {"type": "object", "properties": {
     "innocent_explanation_found": {"type": "boolean"}, "innocent_explanation": {"type": "string"},
