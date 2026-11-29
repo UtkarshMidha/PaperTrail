@@ -29,7 +29,8 @@ LAST = {}  # (ds, step) -> job id of the newest run, so a page reload or tab swi
 
 # ---------- auditor login: password (scrypt) then a one-time SMS code (Vonage Verify) -> session cookie ----------
 # .env: PAPERTRAIL_REVIEWERS="Name:+4915...:scrypt$<salt>$<hash>,..."   (add one: python server.py --add-reviewer "Name")
-# No reviewers configured = login off (local development); VONAGE_ENABLED=false = password only (demo without SMS).
+# No reviewers configured: sign-in is name + SMS code to the lead auditor's phone (VONAGE_TO), with what .env already has.
+# VONAGE_ENABLED=false = password only (needs reviewers). Neither = sign-in off.
 SCRYPT = {"n": 2 ** 14, "r": 8, "p": 1, "dklen": 32}
 SESSION_SECONDS, COOKIE = 12 * 3600, "pt_session"
 SESSIONS, PENDING, TRIES, FAILS = {}, {}, defaultdict(list), defaultdict(int)  # token / request -> (name, expiry); limits
@@ -69,6 +70,11 @@ def reviewers():
 def sms_enabled():
     from llm import env
     return (env("VONAGE_ENABLED") or "true").lower() != "false"
+
+
+def auth_on():
+    import twofa
+    return bool(reviewers()) or (sms_enabled() and twofa.configured())
 
 
 def limited(key, n, window=600):
@@ -224,7 +230,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def locked_out(self, path):
         """Every API route except the login ones needs a verified session once reviewers are configured."""
-        return path.startswith("/api/") and not path.startswith("/api/auth/") and reviewers() and not self.user()
+        return path.startswith("/api/") and not path.startswith("/api/auth/") and auth_on() and not self.user()
 
     def auth(self, path, body):
         ip = self.client_address[0]
@@ -237,10 +243,16 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(429, {"error": "too many attempts from this address; wait 10 minutes"})
         if path == "/api/auth/start":
             name = " ".join(str(body.get("name", "")).split()).lower()[:80]
-            display, phone, stored = reviewers().get(name, ("", "", ""))
-            ok = verify_password(str(body.get("password", ""))[:200], stored or _DUMMY)
-            if not (stored and phone and ok):  # one answer for an unknown name and a wrong password
-                return self.send(403, {"error": "wrong name or password"})
+            if reviewers():
+                display, phone, stored = reviewers().get(name, ("", "", ""))
+                ok = verify_password(str(body.get("password", ""))[:200], stored or _DUMMY)
+                if not (stored and phone and ok):  # one answer for an unknown name and a wrong password
+                    return self.send(403, {"error": "wrong name or password"})
+            else:  # no reviewer list: the code goes to the lead auditor's phone, so only its holder can sign in
+                from llm import env
+                if not auth_on() or len(name) < 2:
+                    return self.send(400, {"error": "enter your name"})
+                display, phone = " ".join(str(body.get("name", "")).split())[:80], env("VONAGE_TO")
             if not sms_enabled():
                 return self.new_session(display, {"user": display, "sms": "skipped (VONAGE_ENABLED=false)"})
             if limited(f"sms:{name}", 3):
@@ -280,7 +292,7 @@ class Handler(BaseHTTPRequestHandler):
         ds = q.get("ds", "practice")
         try:
             if u.path == "/api/auth/status":
-                return self.send(200, {"enabled": bool(reviewers()), "user": self.user(), "sms": sms_enabled()})
+                return self.send(200, {"enabled": auth_on(), "user": self.user(), "sms": sms_enabled(), "password": bool(reviewers())})
             if self.locked_out(u.path):
                 return self.send(401, {"error": "sign in first"})
             if u.path.startswith("/api/") and ds not in DATASETS:

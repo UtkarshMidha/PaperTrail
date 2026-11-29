@@ -13,17 +13,12 @@ Finds the people behind the fraud, proves it with cited documents, and spends as
 python server.py          # -> open http://localhost:8765  (Overview, Plan, Cases, Accuse, Pipeline)
 ```
 
-**Sign-in.** With a reviewer configured, every page and API call needs a session: name + password, then a one-time
-code by SMS (Vonage Verify), then an httpOnly cookie for 12 hours. Add yourself once (asks for the password and stores
-only its scrypt hash in `.env`):
-
-```powershell
-python server.py --add-reviewer "Your Name" +4915112345678
-```
-
-Set `VONAGE_ENABLED=false` in `.env` for a password-only demo. With no reviewer configured the header shows
-*Sign-in off*. Login and code attempts are rate-limited, POSTs need the UI's own header (CSRF guard), and every
-response carries security headers (CSP, no framing, no sniffing).
+**Sign-in.** Works with the `.env` above, no setup: enter your name, a one-time code goes by SMS to the lead
+auditor's phone (`VONAGE_TO`, Vonage Verify), and the browser gets an httpOnly session for 12 hours. Every page and API
+call needs that session. Optional extra factor, a per-person password before the SMS:
+`python server.py --add-reviewer "Your Name" +4915112345678` (stores only a scrypt hash in `.env`). Code requests and
+attempts are rate-limited, POSTs need the UI's own header (CSRF guard), and responses carry security headers (CSP, no
+framing, no sniffing). Without Vonage keys the header shows *Sign-in off*.
 
 **Demo path (conclusion back to source):** Overview → strongest case → Cases (one-line summary, the full reasoning and
 each rule's finding) → click a ledger entry → its ledger lines and every document we received for it → open a

@@ -30,7 +30,7 @@ const Logo = () => (
 )
 
 /** Sign-in: name + password, then the one-time code sent by SMS (Vonage Verify). */
-function Login({ onDone, sms }) {
+function Login({ onDone, sms, password: needsPw }) {
   const [name, setName] = useState('')
   const [password, setPassword] = useState('')
   const [rid, setRid] = useState('')
@@ -54,11 +54,11 @@ function Login({ onDone, sms }) {
       <motion.form className="login panel" onSubmit={submit} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
         <div className="brand"><span className="brand-mark"><Logo /></span>PaperTrail</div>
         <h1>Auditor sign-in</h1>
-        <p className="muted">{sms ? 'Your password, then a one-time code by SMS.' : 'Password only: the SMS step is switched off on this server.'}</p>
+        <p className="muted">{!needsPw ? "Enter your name; a one-time code goes by SMS to the lead auditor's phone." : sms ? 'Your password, then a one-time code by SMS.' : 'Password only: the SMS step is switched off on this server.'}</p>
         {!rid ? (<>
           <label>Name<input autoComplete="username" value={name} onChange={(e) => setName(e.target.value)} required autoFocus /></label>
-          <label>Password<input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required /></label>
-          <button className="btn primary" disabled={busy}>{busy ? 'Checking' : 'Continue'}</button>
+          {needsPw && <label>Password<input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required /></label>}
+          <button className="btn primary" disabled={busy}>{busy ? 'Sending' : needsPw ? 'Continue' : 'Send code'}</button>
         </>) : (<>
           <p className="muted" style={{ margin: 0 }}>Code sent: {sent}.</p>
           <label>Code<input className="code-input" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{4,10}" value={code}
@@ -146,6 +146,6 @@ export default function App() {
     return () => window.removeEventListener('pt-signed-out', out)
   }, [])
   if (!auth) return <Boot text="Checking your session." />
-  if (auth.enabled && !auth.user) return <Login sms={auth.sms} onDone={check} />
+  if (auth.enabled && !auth.user) return <Login sms={auth.sms} password={auth.password} onDone={check} />
   return <Workspace auth={auth} onSignOut={check} />
 }
