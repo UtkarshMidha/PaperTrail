@@ -8,3 +8,7 @@ data/final/ledger.csv.gz
 data/final/records.zip
 data/*/ocr/
 data/*/findings.json
+data/*/runlog.jsonl
+data/*/review.json
+data/*/accusations/*_*_*.json
+data/standards.json

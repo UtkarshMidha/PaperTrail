@@ -50,10 +50,14 @@ def fetch(ds, entries, group=1):  # one ID per request: same units, exact entry-
             (pbc_dir / f"{e}.json").write_text(json.dumps({"entry": e, "request_ids": ids, "request_id": r["request_id"],
                                                            "documents": docs, "unavailable": r.get("unavailable", [])}, indent=1))
         print(f"  {ids}: {len(docs)} docs, {len(r.get('unavailable', []))} unavailable, units so far {r['usage']['metered_units']}")
+        from llm import log  # run log: one line per unit, tagged with the plan screen that asked for it
+        for e in ids:
+            log(ds, kind="pbc", ref=e, units=1, purpose=WHY.get(e, "manual"), metered_total=r["usage"]["metered_units"])
     sync_docs(ds, list(dict.fromkeys(entries)) if ONLY_THESE else None)
 
 
 ONLY_THESE = False  # --only-these: download documents of the requested entries only (no full-cache sync)
+WHY = {}  # entry -> plan screen (filled from plan.csv when it exists) for the run log
 ONLY = None  # set of document kinds to download (None = all); downloads are free but rate-limited
 ORDER = ["personnel_file", "account_holder", "payee_setup", "bank_change_history", "vendor_change_history", "vendor_master",
          "registry_extract", "payment_instruction", "bank_statement", "entry_change_history", "ap_voucher", "payslip", "timesheet",
@@ -126,6 +130,10 @@ def index(ds):
 if __name__ == "__main__":
     ds, args = sys.argv[1], sys.argv[2:]
     assert ds in ("practice", "final")
+    pf = ROOT / "data" / ds / "plan.csv"
+    if pf.exists():
+        import csv
+        WHY.update({r["entry"]: f"{r['screen']} {r['rules']}" for r in csv.DictReader(pf.open(encoding="utf-8"))})
     if "--only" in args:  # e.g. --only payee_setup,registry_extract,journal_voucher
         i = args.index("--only"); ONLY = set(args[i + 1].split(",")); del args[i:i + 2]
     if "--only-these" in args:

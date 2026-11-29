@@ -7,6 +7,37 @@ Finds the people behind the fraud, proves it with cited documents, and spends as
 - **[PLAYBOOK.md](PLAYBOOK.md)** — the final-day runbook and unit plan
 - This README — setup, secrets, ClickHouse, and exactly what to run tomorrow
 
+## How it works
+
+```mermaid
+flowchart LR
+    L[Ledger + records<br/>free download] --> CH[(ClickHouse)]
+    CH --> SC[screens.py<br/>SQL, thresholds from the<br/>company's own policies]
+    SC --> PL[plan.csv<br/>ranked requests]
+    PL --> PBC[pbc.py<br/>1 unit per entry, cached]
+    PBC --> TXT[code reads HTML/CSV/PDF<br/>0 tokens]
+    PBC --> OCR[ocr.py: Gemini Flash-Lite<br/>reads scans once]
+    TXT --> RU[rules.py<br/>RED / AMBER / GREEN]
+    OCR --> RU
+    RU --> CF[ocr.py --confirm<br/>2nd read only for scans<br/>a RED depends on]
+    CF --> RV[review.py: Gemini veto<br/>innocent explanation?]
+    RV --> UI[app.py auditor UI<br/>Tavily: standard behind each rule]
+    UI --> AC[accuse.py<br/>Vonage 2FA, then file]
+```
+
+| Partner | Where it sits in the core path |
+|---|---|
+| **ClickHouse** | the ledger (1M lines), records and full-text document index; every free screen is SQL on ClickHouse |
+| **Gemini** | reads scanned receipts/PDFs (cheapest model first, second opinion only when a verdict depends on it), vetoes cases with an innocent explanation, writes the reasoning; every call's tokens and cost are logged |
+| **Vonage** | Verify code to the lead auditor's phone before a final accusation is filed |
+| **Tavily** | looks up the audit standard behind each rule (ISA 240/501/550/560, GoBD, ISO 27001) for the UI; never a verdict input |
+| **Aikido** | dependencies installed through Aikido Safe Chain (malware check); repo scanned in the Aikido dashboard |
+
+Economics measured on practice: the first-pass plan reaches **5/5** confirmed culprits for **55 units**; the rule
+engine marks exactly those 5 RED; Gemini review makes all 5 accuse-ready on the cheap model and clears the strongest
+look-alike (an executive's related supplier) on its own reading; Flash-Lite matched **89/89** scans at **$0.00015** each.
+Model calls cost **$0.40** for the whole practice run (`runlog.jsonl`, Overview tab).
+
 ---
 
 ## 1. One-time setup
@@ -35,8 +66,12 @@ One line: the team's Audit Clue JWT (`eyJhbGciOi...`). One token per team, valid
 CLICKHOUSE_CLOUD_API_KEY=<key id from the ClickHouse Cloud API key>
 CLICKHOUSE_CLOUD_API_SECRET=<key secret>
 CLICKHOUSE_SERVICE_ID=dfc4c3d7-9743-43d9-b013-63d8be722660
-GEMINI_API_KEY=<Gemini Developer API key>   # only needed for scripts/ocr.py (scanned receipts)
+GEMINI_API_KEY=<Gemini Developer API key>   # scans + case review (scripts/llm.py)
+VONAGE_API_KEY= / VONAGE_API_SECRET= / VONAGE_TO=   # 2FA before final accusations (optional)
+TAVILY_API_KEY=                               # standards panel in the UI (optional)
 ```
+
+The full template with comments is **`.env.example`** — copy it to `.env`.
 
 `scripts/ch.py` and `scripts/ocr.py` read these (environment variables with the same names override the file).
 
@@ -101,8 +136,11 @@ cd scripts; python screens.py final; cd ..   # schema self-check + free screens 
 ```powershell
 python scripts/pbc.py final --plan 1                             # the 42 priority-1 entries of plan.csv (cached, 1 ID per request)
 python scripts/pbc.py final GJ-2025-0001234                      # single follow-ups (e.g. the payslip of the person an AMBER names)
-python scripts/ocr.py final --kinds expense_receipt,supplier_invoice   # scanned documents via Gemini (0 units)
+python scripts/ocr.py final                                      # scanned documents: one cheap Gemini read each (0 units)
 python scripts/rules.py final                                    # RED / AMBER / GREEN per person -> also data/final/findings.json
+python scripts/ocr.py final --confirm                            # second opinion only for scans behind a RED
+python scripts/review.py final                                   # Gemini veto + accusation drafts in data/final/accusations/
+python -m streamlit run app.py                                   # the auditor UI (Overview, Plan, Cases, Accuse, Screens)
 python scripts/links.py final                                    # employee <-> supplier/payee links (addresses, households, accounts)
 python scripts/actions.py final                                  # change-log actions vs access rights
 python scripts/show.py final GJ-2025-0001234 -k purchase_order,goods_receipt   # read an entry's documents
@@ -135,7 +173,10 @@ the same entry twice, accuse on a pattern alone (thresholds, volume, self-approv
 | `scripts/params.py <ds>` | thresholds + control accounts from the company's own policies, authority matrix and ledger | 0 |
 | `scripts/screens.py <ds>` | free ledger screens + schema self-check → `screens.md` + ranked `plan.csv` (+ recall check on practice) | 0 |
 | `scripts/pbc.py <ds> IDs… / --plan N` | request documents (cache, idempotency key, 1 ID/request), download, extract text, index | **1 per new ID** |
-| `scripts/ocr.py <ds> [--kinds …]` | read scanned receipts/PDFs with two Gemini models; keep only when they agree → `data/<ds>/ocr/` | 0 |
+| `scripts/ocr.py <ds> [--confirm] [--eval model]` | scans read once by the cheapest model; `--confirm` = second opinion for scans behind a RED → `data/<ds>/ocr/` | 0 |
+| `scripts/review.py <ds> [--person] [--all-amber]` | Gemini veto on RED cases (innocent explanation?), case value, accusation drafts | 0 |
+| `scripts/llm.py` / `twofa.py` / `standards.py` | Gemini routing + run log / Vonage Verify / Tavily standards lookup | 0 |
+| `app.py` | auditor UI: `python -m streamlit run app.py` | 0 (requests only on click) |
 | `scripts/rules.py <ds> [--person "Name"]` | rule engine over cached documents | 0 |
 | `scripts/links.py <ds>` | links between employees and outside parties | 0 |
 | `scripts/actions.py <ds>` | change-log census vs access rights | 0 |

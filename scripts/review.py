@@ -1,0 +1,141 @@
+"""Case review: deterministic RED + a Gemini check for innocent explanations -> accusation drafts (nothing is filed).
+
+Usage: python scripts/review.py <practice|final> [--person "Name"] [--all-amber]
+Gemini can only VETO: a draft is accuse-ready only when rules.py has a RED for the person AND the model, reading
+just the cited documents against the look-alike list, finds no innocent explanation AND names >= 2 independent
+identifiers. If the cheap model disagrees with the rules, the larger model decides once; a hold always wins.
+Writes data/<ds>/review.json and data/<ds>/accusations/<name>.json (review those, then accuse.py).
+"""
+import csv, json, re, sys
+from pathlib import Path
+from llm import ROUTES, generate
+
+sys.stdout.reconfigure(encoding="utf-8")
+ROOT = Path(__file__).resolve().parent.parent
+ds = sys.argv[1]
+D = ROOT / "data" / ds
+ONLY = sys.argv[sys.argv.index("--person") + 1] if "--person" in sys.argv else None
+LOOKALIKES = """Innocent look-alikes and traps (if one applies, the verdict is hold):
+- interest declared in the disclosures register; receivables assigned to a factor; co-resident employees sharing an account
+- duplicate voided before payment, refunded, or explained by staged billing; correction of a keying error
+- the clerk who only keyed or paid an entry; an approver whose name someone else recorded
+- rehire, withdrawn resignation or accrued-leave payout; approval inside a delegation window
+- whole-amount allowances under a limit; overclaims queried and repaid; service orders that never ship
+- related supplier where the employee had no role in its orders, receipts or payments; a name match alone
+- capitalisation moved back, or equipment accrual with an asset number; count correction with the reason on file"""
+STANDARD = """Accuse only if ALL hold: one person; >= 2 independent identifiers (home address, household member, bank account,
+keyed/entered/created/recorded-by, registry ownership, ID on ledger line AND on the document); the person acted in the
+cited entries; no look-alike applies; for 'books made to look better' a written policy is breached."""
+SCHEMA = {"type": "object", "properties": {
+    "innocent_explanation_found": {"type": "boolean"}, "innocent_explanation": {"type": "string"},
+    "person_acted": {"type": "boolean"}, "identifiers": {"type": "array", "items": {"type": "string"}},
+    "verdict": {"type": "string", "enum": ["accuse", "hold"]}, "missing": {"type": "string"},
+    "reasoning": {"type": "string"}},
+    "required": ["innocent_explanation_found", "person_acted", "identifiers", "verdict", "reasoning"]}
+
+
+def full_text(did):
+    for f in (D / "ocr" / f"{did}.txt", D / "docs_text" / f"{did}.txt"):
+        if f.exists():
+            return f.read_text(encoding="utf-8")
+    return ""
+
+
+def doc_text(did, keys=(), limit=1600):
+    """Token-lean view of a document: its first lines (most documents are short) + later lines naming a key."""
+    lines = list(dict.fromkeys(l for l in full_text(did).splitlines() if l.strip() and "Synthetic challenge record" not in l))
+    keep = lines[:30] + [l for l in lines[30:] if any(k and k in l for k in keys)]
+    return "\n".join(keep)[:limit]
+
+
+# the cached evidence: entry -> [(document_id, filename)]; act documents are those whose ID field names the person
+ACT_KINDS = ("entry_change_history", "purchase_order", "goods_receipt", "payee_setup", "journal_voucher", "approval_record",
+             "claim_form", "expense_claims_list", "vendor_change_history", "wire_instruction", "sales_order", "stock_count_sheet",
+             "ap_voucher", "bank_change_history")
+CACHE = {}
+for p in (D / "pbc").glob("*.json"):
+    j = json.loads(p.read_text())
+    CACHE[j["entry"]] = [(d["document_id"], d["filename"]) for d in j["documents"]]
+
+
+def scheme(pid, accts):
+    """Cached entries where the money landed in a linked account AND the person acted on that entry."""
+    hits = {}
+    for e, docs in CACHE.items():
+        link = [did for did, fn in docs if any(a in full_text(did) for a in accts)]
+        act = [did for did, fn in docs if fn.startswith(ACT_KINDS) and pid and f"({pid})" in full_text(did)]
+        if link and act:
+            hits[e] = act + link
+    return hits
+
+
+def case_value(fs):
+    """Seriousness: overclaimed difference for expense rules, else the cited entries' ledger amounts (ClickHouse)."""
+    over = [float(a.replace(",", "")) - float(b.replace(",", "")) for f in fs for a, b in re.findall(r"claimed ([\d,.]+) vs receipt ([\d,.]+)", f["fact"])]
+    if over:
+        return round(sum(over), 2), "overclaimed (claimed - receipt)"
+    entries = sorted({f["entry"] for f in fs if re.match(r"GJ-\d{4}-\d+$", f["entry"] or "")})
+    if not entries:
+        return 0.0, "n/a"
+    from ch import query
+    r = query(f"SELECT round(sum(debit), 2) AS v FROM {ds}.ledger WHERE entry IN ({','.join(repr(e) for e in entries)})")
+    return float(r[0]["v"] or 0), f"ledger amount of {len(entries)} cited entries"
+
+
+staff = {}
+lines = (D / "records" / "company" / "staff-directory.csv").read_text(encoding="utf-8-sig").splitlines()
+for r in csv.DictReader(lines[next((i for i, l in enumerate(lines) if not l.strip()), -1) + 1:]):
+    staff[r["Name"]] = r
+people = json.loads((D / "findings.json").read_text(encoding="utf-8"))
+out = []
+(D / "accusations").mkdir(exist_ok=True)
+for p in people:
+    name, fs = p["person"], p["findings"]
+    red = [f for f in fs if f["level"] == "RED"]
+    if ONLY and name != ONLY:
+        continue
+    if not red and not (ONLY or "--all-amber" in sys.argv):
+        continue
+    s = staff.get(name, {})
+    pid = s.get("Person ID", "")
+    accts = sorted({a for f in red for a in re.findall(r"ACCT-\d+", f["fact"])})
+    hits = scheme(pid, accts) if accts else {}
+    own = [did for e, docs in CACHE.items() for did, fn in docs if fn.startswith("personnel_file") and f"-{pid}." in fn][:1]
+    cited = list(dict.fromkeys([d for f in red + [f for f in fs if f["level"] == "AMBER"] for d in f["documents"] if d]
+                               + [d for ds_ in hits.values() for d in ds_] + own))[:20]
+    entries = sorted({f["entry"] for f in red + [f for f in fs if f["level"] == "AMBER"] if re.match(r"GJ-\d{4}-\d+$", f["entry"] or "")} | set(hits))
+    addrs = {a for f in fs for a in re.findall(r"\d{2,5} [A-Z][a-z]+ (?:Road|Lane|Avenue|Street|Plaza|Way|Drive|Court|Square|Place)", f["fact"])}
+    keys = [name, pid, *accts, *addrs, *{f["entry"] for f in fs}]
+    pack = "\n\n".join(f"[{did}]\n{doc_text(did, keys)}" for did in cited)
+    facts = "\n".join(f"- {f['level']} {f['rule']} | {f['entry']} | {f['fact']} | docs {','.join(f['documents'])}" for f in fs)
+    prompt = (f"You are checking a fraud case against an employee before an auditor accuses them.\nPerson: {name} ({p['title']})\n"
+              f"Findings from deterministic rules:\n{facts}\n\n{LOOKALIKES}\n\n{STANDARD}\n\nCited documents:\n{pack}\n\n"
+              "Decide from these documents only. 'reasoning': 300-1500 characters for the judges, naming the document IDs and "
+              "saying why the innocent explanations fail (or, if hold, what is missing).")
+    small, big = ROUTES["review"]
+    v = generate(ds, small, [{"text": prompt}], "review", name, SCHEMA)
+    model = small
+    if bool(red) != (v["verdict"] == "accuse"):  # conflict between rules and the cheap model: the larger model decides once
+        v, model = generate(ds, big, [{"text": prompt}], "review-escalate", name, SCHEMA), big
+    value, basis = case_value(red + [{"entry": e, "fact": ""} for e in entries] if not any("claimed" in f["fact"] for f in red) else red)
+    unconfirmed = [d for d in cited if (D / "ocr" / f"{d}.txt").exists() and "single read" in (D / "ocr" / f"{d}.txt").read_text(encoding="utf-8")[:80]]
+    if unconfirmed:  # a verdict may not rest on one model's reading of a scan: run ocr.py --confirm first
+        v["missing"] = f"unconfirmed scans {unconfirmed[:3]}: run ocr.py {ds} --confirm"
+    ready = (bool(red) and v["verdict"] == "accuse" and not v["innocent_explanation_found"] and v["person_acted"]
+             and len(v["identifiers"]) >= 2 and not unconfirmed)
+    row = {"person": name, "title": p["title"], "red": len(red), "model": model, "ready": ready, "value": value, "value_basis": basis,
+           "entries": entries, "documents": cited, **v}
+    if ready and entries:
+        acc = {"name": name, "employee_id": s.get("Employee no", ""), "transaction_ids": entries[:100],
+               "document_ids": cited, "reasoning": v["reasoning"][:4000]}
+        f = D / "accusations" / f"{re.sub('[^a-z]+', '_', name.lower()).strip('_')}.json"
+        if not f.exists():  # never overwrite a draft a person may have edited
+            f.write_text(json.dumps(acc, indent=1), encoding="utf-8")
+        row["draft"] = str(f.relative_to(ROOT))
+    out.append(row)
+    print(f"{'READY' if ready else 'hold '} {name:24s} RED {len(red):2d} value {value:>12,.2f} [{model}] "
+          f"{'innocent: ' + v.get('innocent_explanation', '') if v['innocent_explanation_found'] else v.get('missing', '')[:90]}")
+prev = {r["person"]: r for r in json.loads((D / "review.json").read_text(encoding="utf-8"))} if (D / "review.json").exists() else {}
+prev.update({r["person"]: r for r in out})
+(D / "review.json").write_text(json.dumps(list(prev.values()), indent=1), encoding="utf-8")
+print(f"{sum(r['ready'] for r in out)} accuse-ready of {len(out)} reviewed -> data/{ds}/review.json")

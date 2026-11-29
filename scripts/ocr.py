@@ -1,93 +1,100 @@
 """Read image-only documents (JPG/PNG receipts, scanned PDFs) with Gemini -> data/<ds>/ocr/<document_id>.txt.
 
-Usage: python scripts/ocr.py <practice|final> [document_id ...] [--kinds expense_receipt,supplier_invoice]
-Key: GEMINI_API_KEY in .env (git-ignored). Two different models read every document; the text is kept only when
-both report exactly the same amounts, so no accusation rests on one model misreading a number. Disagreements go to
-<document_id>.disagree.txt for a person to look at and are never used by rules.py (which reads data/<ds>/ocr/ first).
-Costs no PBC units: Gemini is outside the Cortea API.
+Usage: python scripts/ocr.py <ds> [document_id ...] [--kinds expense_receipt,...]   first pass: cheapest model, one read
+       python scripts/ocr.py <ds> --confirm                                       second opinion for scans a RED finding cites
+       python scripts/ocr.py <ds> --eval <model>                                  accuracy + tokens of a model vs confirmed readings
+Measured on practice: gemini-3.5-flash-lite alone matched 89/89 scans (every amount) at ~1.2k tokens / $0.00015 per scan.
+So every scan is read once by the cheapest model, and only the scans a verdict depends on get an independent second
+read (2 of 3 must agree, the larger model breaks a tie). A scan that fails confirmation is withdrawn (.disagree.txt)
+and never used by rules.py; review.py will not accept a case resting on an unconfirmed scan. 0 PBC units.
 """
-import base64, json, os, re, sys, time, urllib.error, urllib.request
+import json, re, sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from llm import ROUTES, generate, image_part
 
 ROOT = Path(__file__).resolve().parent.parent
-MODELS = ("gemini-flash-latest", "gemini-pro-latest")
 PROMPT = ("Transcribe this document exactly as plain text. One line per field as 'Label | Value' (for example 'Receipt No. | R123', "
           "'Total | USD 12.34'). Table rows: one line per row, cells separated by ' | '. Copy every number, date and currency code exactly "
           "as printed; do not compute, correct or summarise anything. Output only the transcription.")
 AMOUNT = re.compile(r"\d[\d,]*\.\d{2}\b")
-
-
-def key():
-    if os.environ.get("GEMINI_API_KEY"):
-        return os.environ["GEMINI_API_KEY"]
-    for line in (ROOT / ".env").read_text().splitlines():
-        if line.startswith("GEMINI_API_KEY="):
-            return line.split("=", 1)[1].strip()
-    sys.exit("GEMINI_API_KEY missing: add it to .env")
-
-
-def ask(model, images):
-    parts = [{"inline_data": {"mime_type": m, "data": base64.b64encode(b).decode()}} for b, m in images] + [{"text": PROMPT}]
-    body = json.dumps({"contents": [{"role": "user", "parts": parts}], "generationConfig": {"temperature": 0}}).encode()
-    for attempt in range(6):
-        req = urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent", body,
-                                     {"Content-Type": "application/json", "x-goog-api-key": KEY})
-        try:
-            with urllib.request.urlopen(req, timeout=300) as r:
-                j = json.loads(r.read())
-            return "".join(p.get("text", "") for p in j["candidates"][0]["content"]["parts"]).strip()
-        except urllib.error.HTTPError as e:
-            if e.code not in (429, 500, 503) or attempt == 5:
-                raise
-            time.sleep(int(e.headers.get("Retry-After") or 5 * 2 ** attempt))
-        except (urllib.error.URLError, TimeoutError, KeyError):
-            if attempt == 5:
-                raise
-            time.sleep(5 * 2 ** attempt)
+amounts = lambda t: sorted(AMOUNT.findall(t))
+SMALL, MID, BIG = ROUTES["ocr"]
 
 
 def images(path):
     if path.suffix.lower() == ".pdf":
         import fitz
         with fitz.open(path) as pdf:
-            return [(pg.get_pixmap(dpi=150).tobytes("png"), "image/png") for pg in pdf]
-    return [(path.read_bytes(), {".png": "image/png"}.get(path.suffix.lower(), "image/jpeg"))]
+            return [image_part(pg.get_pixmap(dpi=150).tobytes("png"), "image/png") for pg in pdf]
+    return [image_part(path.read_bytes(), {".png": "image/png"}.get(path.suffix.lower(), "image/jpeg"))]
 
 
-def read_one(ds, did, path):
+def first_read(ds, did, path):
     out = ROOT / "data" / ds / "ocr"
-    imgs = images(path)
-    a, b = (ask(m, imgs) for m in MODELS)
-    if sorted(AMOUNT.findall(a)) == sorted(AMOUNT.findall(b)) and AMOUNT.findall(a):
-        (out / f"{did}.txt").write_text(f"[OCR: {MODELS[0]} and {MODELS[1]} agree on every amount]\n{a}\n", encoding="utf-8")
-        return "agree"
-    (out / f"{did}.disagree.txt").write_text(f"=== {MODELS[0]}\n{a}\n=== {MODELS[1]}\n{b}\n", encoding="utf-8")
-    return "DISAGREE"
+    a = generate(ds, SMALL, images(path) + [{"text": PROMPT}], "ocr", did)
+    if not amounts(a):
+        (out / f"{did}.disagree.txt").write_text(f"=== {SMALL} (no amounts found)\n{a}\n", encoding="utf-8")
+        return "no amounts"
+    (out / f"{did}.txt").write_text(f"[OCR: {SMALL} single read]\n{a}\n", encoding="utf-8")
+    return "read"
+
+
+def confirm(ds, did, path):
+    out = ROOT / "data" / ds / "ocr"
+    f = out / f"{did}.txt"
+    first = f.read_text(encoding="utf-8").split("\n", 1)[1]
+    parts = images(path) + [{"text": PROMPT}]
+    b = generate(ds, MID, parts, "ocr-confirm", did)
+    if amounts(b) == amounts(first):
+        f.write_text(f"[OCR: {SMALL} and {MID} agree on every amount]\n{first}", encoding="utf-8")
+        return "confirmed"
+    c = generate(ds, BIG, parts, "ocr-tiebreak", did)
+    for text, who in ((first, SMALL), (b, MID)):
+        if amounts(c) == amounts(text):
+            f.write_text(f"[OCR: {who} and {BIG} agree on every amount]\n{text}", encoding="utf-8")
+            return "tiebreak"
+    (out / f"{did}.disagree.txt").write_text(f"=== {SMALL}\n{first}\n=== {MID}\n{b}\n=== {BIG}\n{c}\n", encoding="utf-8")
+    f.unlink()  # withdrawn: no rule may use a reading the models do not agree on
+    return "WITHDRAWN"
 
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     ds, args = sys.argv[1], sys.argv[2:]
+    D = ROOT / "data" / ds
+    (D / "ocr").mkdir(exist_ok=True)
+    src = lambda did: next((D / "docs").glob(f"{did}.*"), None)
+    pool = ThreadPoolExecutor(6)
+    if args[:1] == ["--eval"]:
+        model, done = args[1], [f for f in sorted((D / "ocr").glob("doc-*.txt")) if "agree" in f.read_text(encoding="utf-8")[:120]]
+        ok = list(pool.map(lambda f: amounts(generate(ds, model, images(src(f.stem)) + [{"text": PROMPT}], "ocr-eval", f.stem))
+                           == amounts(f.read_text(encoding="utf-8")), done))
+        rows = [json.loads(l) for l in (D / "runlog.jsonl").open(encoding="utf-8") if '"ocr-eval"' in l and f'"{model}"' in l][-len(done):]
+        sys.exit(print(f"{model}: {sum(ok)}/{len(ok)} scans with every amount identical; "
+                       f"{sum(r['tokens_in'] + r['tokens_out'] for r in rows) / max(1, len(rows)):.0f} tokens and "
+                       f"${sum(r['usd'] for r in rows) / max(1, len(rows)):.6f} per scan"))
+    if args[:1] == ["--confirm"]:  # scans cited by RED findings that only had one read
+        cited = {d for p in json.loads((D / "findings.json").read_text(encoding="utf-8")) for f in p["findings"] if f["level"] == "RED" for d in f["documents"]}
+        todo = [d for d in sorted(cited) if (D / "ocr" / f"{d}.txt").exists() and "single read" in (D / "ocr" / f"{d}.txt").read_text(encoding="utf-8")[:80]]
+        print(f"{len(todo)} single-read scans behind RED findings to confirm")
+        for d, res in zip(todo, pool.map(lambda d: confirm(ds, d, src(d)), todo)):
+            print(f"  {res:9s} {d}")
+        sys.exit()
     kinds = None
     if "--kinds" in args:
         i = args.index("--kinds"); kinds = tuple(args[i + 1].split(",")); del args[i:i + 2]
-    KEY = key()
-    D = ROOT / "data" / ds
-    (D / "ocr").mkdir(exist_ok=True)
     names = {d["document_id"]: d["filename"] for p in (D / "pbc").glob("*.json") for d in json.loads(p.read_text())["documents"]}
     todo = []
     for did in (args or names):
-        t = D / "docs_text" / f"{did}.txt"
-        src = next((D / "docs").glob(f"{did}.*"), None)
-        if not src or not t.exists() or (D / "ocr" / f"{did}.txt").exists():
+        t, s = D / "docs_text" / f"{did}.txt", src(did)
+        if not s or not t.exists() or (D / "ocr" / f"{did}.txt").exists() or (D / "ocr" / f"{did}.disagree.txt").exists():
             continue
         if not t.read_text(encoding="utf-8")[:20].startswith(("[scanned", "[.")):
-            continue  # has a text layer already
+            continue  # has a text layer: code reads it, 0 tokens
         if kinds and not names.get(did, "").startswith(kinds):
             continue
-        todo.append((did, src))
-    print(f"{len(todo)} image-only documents to read with {MODELS}")
-    with ThreadPoolExecutor(6) as pool:
-        for (did, src), res in zip(todo, pool.map(lambda x: read_one(ds, *x), todo)):
-            print(f"  {res:8s} {did} {names.get(did, '')}")
+        todo.append((did, s))
+    print(f"{len(todo)} image-only documents: first read with {SMALL}")
+    for (did, _), res in zip(todo, pool.map(lambda x: first_read(ds, *x), todo)):
+        print(f"  {res:10s} {did} {names.get(did, '')}")

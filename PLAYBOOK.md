@@ -39,8 +39,10 @@ python scripts/ch.py "SELECT count() FROM final.ledger"     # 1077766 — if not
 | 2 | `python scripts/rules.py final` · `links.py final` · `actions.py final` | 0 | RED / AMBER per person |
 | 3 | one **payslip of the person each AMBER names** (bank-notice filer, payee preparer, record creator) — `pbc.py final GJ-…` | ~1 each (~25) | home address / household → RED or GREEN |
 | 4 | `python scripts/pbc.py final --plan 2` | +53 | capitalisation (2 preparers) · count gains (5) · cut-off reps (23) · expense claimants (23) |
-| 5 | `python scripts/ocr.py final --kinds expense_receipt,supplier_invoice` then `rules.py final` | 0 | scanned receipts become readable (two-model agreement) |
-| 6 | read the new families yourself: `python scripts/show.py final GJ-… -k journal_voucher,stock_count_sheet,incentive_statement` | 0 | C1/C2, K1–K3, SA2 (see §5) |
+| 5 | `ocr.py final` → `rules.py final` → `ocr.py final --confirm` | 0 | scans read once by Flash-Lite; second opinion only for scans behind a RED |
+| 6 | `python scripts/review.py final` | 0 | Gemini veto (innocent explanation?), case value, accusation drafts in `data/final/accusations/` |
+| 6b | read the new families yourself: `python scripts/show.py final GJ-… -k journal_voucher,stock_count_sheet,incentive_statement` | 0 | C1/C2, K1–K3, SA2 (see §5) |
+| 6c | `python -m streamlit run app.py` → Accuse tab (Vonage code) or `accuse.py final x.json --confirm-final` | 0 | file only accuse-ready drafts you have read |
 | 7 | `python scripts/pbc.py final --plan 3` (and 4 if budget allows) | +10 (+2) | fast-paid suppliers, leavers paid for months, approvals outside delegation |
 
 Expected total ≈ **107 + ~40 follow-ups ≈ 150 units** for 20 people (practice: ~70 units for 5).
