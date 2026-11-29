@@ -1,251 +1,167 @@
-# PaperTrail
+# 🧾 PaperTrail
 
-Fraud-investigation tooling for the **Cortea "Audit Clue" track** (Big Berlin Hack 2026).
-Finds the people behind the fraud, proves it with cited documents, and spends as few metered PBC units as possible.
+> Who cooked the books? Follow the paper trail.
 
-- **[RULES.md](RULES.md)** — the rule catalog (company-agnostic; practice: all 6 culprits found, case closed)
-- **[PLAYBOOK.md](PLAYBOOK.md)** — the final-day runbook and unit plan
-- This README — setup, secrets, ClickHouse, and exactly what to run tomorrow
+**Built by [Utkarsh Midha (@UtkarshMidha)](https://github.com/UtkarshMidha), [Nodirbek Saidov (@NodrrS)](https://github.com/NodrrS), [Karthikeyan Rajendran (@krkzero9)](https://github.com/krkzero9) and [Bhuvanesh Samidurai (@Bhuvanesh-samidurai)](https://github.com/Bhuvanesh-samidurai)** · 🏛️ **Big Berlin Hack, Cortea track "Audit Clue: Who Cooked the Books?"** (28–29 November 2026)
 
-## Launch the UI
+**[🎬 Demo video](docs/media/demo.mp4)** · **[📸 Walkthrough](#-walkthrough)** · **[📚 Rule catalog](RULES.md)** · **[🛠️ Setup and runbook](SETUP.md)**
 
-```powershell
-python server.py          # -> open http://localhost:8765  (Overview, Plan, Cases, Accuse, Pipeline)
+## 💭 Imagine this
+
+You are the auditor. The company's ledger has **a million lines**. Somewhere in it,
+a handful of employees knowingly took money: a payroll clerk paying "employees" who
+never existed into her husband's account, a buyer who quietly changed a supplier's
+bank details, a sales rep who shipped nothing at year end to hit a bonus.
+
+**Now imagine every document costs you.** You can ask the client for the paper trail
+behind any entry, but each request is metered. Ask for everything and the audit is
+over budget; ask for too little and you accuse the clerk who only typed the entry in.
+And a wrong accusation is worse than none.
+
+**PaperTrail does that legwork.** It screens the whole ledger for free, buys only the
+documents that settle a case, reads them, applies deterministic fraud rules, lets
+Gemini look for an innocent explanation, and hands an auditor a draft where every
+claim opens to its ledger entry and source document.
+
+![PaperTrail: the overview of leads and cases, a case traced to its ledger entry and source document, and an accusation draft](docs/media/demo.gif)
+
+*From the overview to the strongest case, down to the ledger entry and the incentive statement behind it, then to an accusation draft. Step-by-step tour: **[Walkthrough](#-walkthrough)**.*
+
+## 🎬 Demo video
+
+**[▶ Watch the full demo (docs/media/demo.mp4, 1:23, no audio)](docs/media/demo.mp4)**: overview, request plan, case evidence chain, accusation drafts and per-step costs.
+
+## 📊 Results
+
+Cortea scores two things: the right people, each proven with entries and documents, and as few metered document requests as possible.
+
+| Dataset | Ledger | Metered units | Accusations | Model tokens / cost |
+| :-- | --: | --: | :-- | --: |
+| **Practice** (Cortea confirms each accusation) | 107,930 lines | **66** (fresh run) | **6 of 6 culprits, 0 wrong** from the end-of-event pipeline | 61,827 tokens · **$0.24** |
+| **Final** (no feedback until after the event) | 1,077,766 lines | **143** (about 9.5 per case) | **15 accuse-ready**, 2 held by Gemini, 3 cleared | 432,214 tokens · **$3.25** |
+
+- On practice the rule engine's RED output is exactly the 6 confirmed culprits and nobody else, also after about 1,300 extra entries were fetched to try to break it.
+- Gemini Flash-Lite read 89 of 89 practice scans exactly; on the final only 3 of 20 scans needed a second read, because only scans a RED finding depends on get one.
+- Honest record: during the practice round two early pattern-only accusations by teammates were wrong. Both patterns are now GREEN look-alike rules (W3, E3), and the engine refuses to accuse on a pattern alone.
+
+Details per rule and per check: [`RULES.md`](RULES.md).
+
+## ✨ Key features
+
+- **Free first.** The ledger and company records are free downloads; SQL screens over every journal line rank the few entries worth paying for.
+- **Never pays twice.** Every PBC request goes through a cache and carries an Idempotency-Key; one entry brings its whole paper trail.
+- **Company-agnostic rules.** Thresholds come from the company's own policies, authority matrix and delegations, never hard-coded names or amounts.
+- **Knowing involvement, not just a pattern.** RED needs a money trail to the person or their household, a self-approval, a concealment or an altered document. The clerk who only processed the entry is cleared.
+- **Look-alikes clear people.** GREEN rules encode the traps: honest mistakes, legitimate overrides, allowances under the receipt line.
+- **The model can only veto.** Gemini Pro reads the cited documents and looks for an innocent explanation. It can hold a case back, never accuse. On the final two independent reads must agree.
+- **Every conclusion is traceable.** Case → finding → ledger entry → the exact document, in two clicks.
+- **Costs in plain sight.** Units, tokens and dollars per case and per pipeline step.
+- **A person files.** Auditor sign-in by SMS code (Vonage Verify), and a second code before a final accusation is sent.
+
+## ⚙️ How it works
+
+**The rules accuse, the model can only veto, and a person files.**
+
+![How PaperTrail works: screen the books, request the paper trail, read the documents, apply the rules, Gemini looks for an innocent explanation, an auditor files](docs/media/how-it-works.png)
+
+## 🏗️ Architecture
+
+![PaperTrail architecture: Cortea's Audit Clue API feeds a nine-step Python pipeline on ClickHouse and local case files, which feeds the auditor UI](docs/media/architecture.png)
+
+| Job | Model / service |
+| :-- | :-- |
+| Read scanned receipts, once | Gemini Flash-Lite (`gemini-3.5-flash-lite`) |
+| Second read of a scan a RED finding depends on | Gemini Flash (`gemini-3.8-flash`), Pro on a tie |
+| Veto review, case value, reasoning and one-line summary | Gemini Pro (`gemini-3.1-pro-preview`), two reads on the final |
+| Ledger, records, full-text index of every paid document | ClickHouse Cloud |
+| Auditor sign-in and filing confirmation | Vonage Verify |
+| Audit standard behind each rule (ISA 240, 501, 550, 560; GoBD; ISO 27001) | Tavily, display only, never a verdict input |
+| Dependency malware check and repo scan | Aikido |
+
+## 📸 Walkthrough
+
+**1. Overview.** Where the leads are, the strongest case, model spend and the verdict split.
+
+![Overview: leads by pattern, strongest case, model spend and case verdicts](docs/media/01-overview.gif)
+
+**2. Request plan.** The free screens rank the entries worth one metered unit each.
+
+![Plan: the ranked request plan with what each entry should prove](docs/media/02-plan.gif)
+
+**3. A case, down to the source.** Gemini's check, the full reasoning, each rule's finding, the ledger entry and the document itself.
+
+![Case: reasoning, findings, ledger entry and the cited document](docs/media/03-case.gif)
+
+**4. Accusation drafts.** Validated against the API limits; only documents we actually received can be cited.
+
+![Accuse: drafts with reasoning and validation checklist](docs/media/04-accuse.gif)
+
+**5. Pipeline and costs.** Each step's result and what it cost in units, tokens and dollars.
+
+![Pipeline: nine steps and the cost table per model](docs/media/05-pipeline.gif)
+
+## 🧱 Technology stack
+
+- **Pipeline:** Python 3.12 (standard library + lxml + PyMuPDF), ClickHouse Cloud Query API, Gemini REST
+- **Auditor UI:** React 19, Framer Motion, Vite; served by a standard-library Python server (`server.py`, localhost only)
+- **Integrations:** Cortea Audit Clue API, Vonage Verify, Tavily, Aikido Safe Chain
+
+## 📁 Repository structure
+
+```text
+.
+├── scripts/            pipeline: load, params, screens, pbc, doctext, ocr, rules, followups, review, accuse
+├── server.py           auditor UI server and JSON API (sign-in, CSRF guard, security headers)
+├── ui/                 React app; the built app is committed in ui/dist
+├── data/
+│   ├── practice/       practice ledger, company records, screens and request plan
+│   └── final/          final company records, screens and the ranked request plan
+├── RULES.md            company-agnostic rule catalog with practice validation
+├── PLAYBOOK.md         final-day unit plan
+├── SETUP.md            setup, secrets, ClickHouse and the full command reference
+└── docs/media/         demo GIFs, video and diagrams
 ```
 
-**Sign-in.** Works with the `.env` above, no setup: enter your name, a one-time code goes by SMS to the lead
-auditor's phone (`VONAGE_TO`, Vonage Verify), and the browser gets an httpOnly session for 12 hours. Every page and API
-call needs that session. Optional extra factor, a per-person password before the SMS:
-`python server.py --add-reviewer "Your Name" +4915112345678` (stores only a scrypt hash in `.env`). Code requests and
-attempts are rate-limited, POSTs need the UI's own header (CSRF guard), and responses carry security headers (CSP, no
-framing, no sniffing). Without Vonage keys the header shows *Sign-in off*.
+## 🚀 Quick start
 
-**Demo path (conclusion back to source):** Overview → strongest case → Cases (one-line summary, the full reasoning and
-each rule's finding) → click a ledger entry → its ledger lines and every document we received for it → open a
-document. The Accuse tab files (SMS code on the final) and withdraws.
-
-The built app is committed in `ui/dist`, so no Node is needed to run it. To change the UI: `cd ui`, then
-`aikido-npm install` (or `npm install`), `npm run dev` for live reload on http://localhost:5173 (with `python server.py`
-running for the API), and `npm run build` when done. The server binds to localhost only: the UI can spend units.
-
-## How it works
-
-```mermaid
-flowchart LR
-    L[Ledger + records<br/>free download] --> CH[(ClickHouse)]
-    CH --> SC[screens.py<br/>SQL, thresholds from the<br/>company's own policies]
-    SC --> PL[plan.csv<br/>ranked requests]
-    PL --> PBC[pbc.py<br/>1 unit per entry, cached]
-    PBC --> TXT[code reads HTML/CSV/PDF<br/>0 tokens]
-    PBC --> OCR[ocr.py: Gemini Flash-Lite<br/>reads scans once]
-    TXT --> RU[rules.py<br/>RED / AMBER / GREEN]
-    OCR --> RU
-    RU --> FU[followups.py<br/>round 2: payslips of people<br/>whose own act shows]
-    FU --> PBC
-    RU --> CF[ocr.py --confirm<br/>2nd read only for scans<br/>a RED depends on]
-    CF --> RV[review.py: Gemini Pro veto<br/>two reads on the final]
-    RV --> UI[server.py auditor UI<br/>sign-in: password + SMS<br/>Tavily: standard behind each rule]
-    UI --> AC[accuse.py<br/>Vonage 2FA, then file]
-```
-
-| Partner | Where it sits in the core path |
-|---|---|
-| **ClickHouse** | the ledger (1M lines), records and full-text document index; every free screen is SQL on ClickHouse |
-| **Gemini** | Flash-Lite reads scanned receipts (a second model re-reads only scans a verdict depends on); Pro reviews every RED case for an innocent explanation (two independent Pro reads must agree on the final, a hold wins) and writes the reasoning and a one-line summary; every call's tokens and cost are logged per case |
-| **Vonage** | Verify SMS code at sign-in, and again to the lead auditor's phone before a final accusation is filed |
-| **Tavily** | looks up the audit standard behind each rule (ISA 240/501/550/560, GoBD, ISO 27001) for the UI; never a verdict input |
-| **Aikido** | dependencies installed through Aikido Safe Chain (malware check); repo scanned in the Aikido dashboard |
-
-**Numbers.** *Practice* (Cortea answers each accusation): a fresh run of today's pipeline (plan + round-2 follow-ups)
-spends **66 units** and accuses **6 of 6** culprits with **0 wrong**; Flash-Lite read 89 of 89 practice scans exactly.
-*Final* (no verdicts until after the event): **15 accuse-ready cases**, each resting on a RED money-trail rule and on
-documents our team token received; **144 metered units** in total (about 9.6 per case). The model log
-(`data/final/runlog.jsonl`, Pipeline and Cases tabs) shows tokens and dollars per case. Code reads every HTML, CSV and
-text-PDF document for free; models read only scans and judge cases.
-
----
-
-## 1. One-time setup
-
-```powershell
+```bash
 git clone https://github.com/UtkarshMidha/PaperTrail.git
 cd PaperTrail
-python --version                 # 3.11+ (we use 3.12)
-pip install -r requirements.txt  # lxml (HTML text) + pymupdf (PDF text)
+pip install -r requirements.txt
+python server.py            # http://localhost:8765  (the built UI is committed, no Node needed)
 ```
 
-The repo is private — ask Utkarsh to add you as a collaborator if the clone fails.
+To run the pipeline you need an Audit Clue team token (`teamtoken.txt`), a ClickHouse Cloud API key and a
+Gemini API key in `.env` (template: `.env.example`). Then, per dataset:
 
-## 2. Secrets (never commit these — both are git-ignored)
-
-Get both values from Utkarsh **privately** (not in chat channels that are public, not in git).
-
-### `teamtoken.txt` (repo root)
-
-One line: the team's Audit Clue JWT (`eyJhbGciOi...`). One token per team, valid 48 hours from registration
-(the current one expires **Mon 30 Nov 15:59 CET**). If the team re-registers, replace the file contents.
-
-### `.env` (repo root)
-
-```dotenv
-CLICKHOUSE_CLOUD_API_KEY=<key id from the ClickHouse Cloud API key>
-CLICKHOUSE_CLOUD_API_SECRET=<key secret>
-CLICKHOUSE_SERVICE_ID=dfc4c3d7-9743-43d9-b013-63d8be722660
-GEMINI_API_KEY=<Gemini Developer API key>   # scans + case review (scripts/llm.py)
-VONAGE_API_KEY= / VONAGE_API_SECRET= / VONAGE_TO=   # 2FA before final accusations (optional)
-TAVILY_API_KEY=                               # standards panel in the UI (optional)
+```bash
+python scripts/load_clickhouse.py practice
+cd scripts && python screens.py practice && cd ..
+python scripts/pbc.py practice --plan 4      # spends metered units
+python scripts/rules.py practice
+python scripts/ocr.py practice
+python scripts/review.py practice
 ```
 
-The full template with comments is **`.env.example`** — copy it to `.env`.
+Full order, flags and troubleshooting: [`SETUP.md`](SETUP.md).
 
-`scripts/ch.py` and `scripts/ocr.py` read these (environment variables with the same names override the file).
+## 🧪 Testing
 
-### Check both work (free, no units)
-
-```powershell
-python scripts/ch.py "SELECT version(), count() FROM practice.ledger"
-#  -> {"version()": "26.6...", "count()": "107930"}
-python -c "import pathlib,urllib.request as u;t=pathlib.Path('teamtoken.txt').read_text().strip();r=u.Request('https://audit-clue.exe.xyz/api/practice/usage',headers={'Authorization':'Bearer '+t});print(u.urlopen(r).read().decode())"
-#  -> {"bytes_downloaded":...,"metered_units":...}
+```bash
+python server.py --selftest      # state, path traversal, id validation, password hashing, rate limits
 ```
 
-## 3. ClickHouse
+## 🚧 Known limits
 
-| | |
-|---|---|
-| Service | `PaperTrail` (ClickHouse Cloud, AWS Frankfurt `eu-central-1`), organisation *TU Braunschweig* |
-| Access | **Query API** with the API key in `.env` (read **and** write). The service setting *Allow use of Query API Endpoints* + *Enable generic query API Endpoint* must stay on. |
-| Browser | ClickHouse Cloud console → service `PaperTrail` → **SQL console** (for ad-hoc analysis; needs an invite to the org) |
-| Databases | `practice` and, from 09:00, `final` |
-| Tables | `<ds>.ledger` (typed: `entry, line, posting_date, source, document_number, memo, account, debit, credit, preparer, approver, preparer_id, approver_id, …`), one table per record CSV (`company_staff_directory`, `company_supplier_list`, `authority_matrix`, `access_rights`, `delegations`, `disclosures`, `trial_balance`, …), and after PBC requests `<ds>.docs` (`document_id, filename, kind, content_type, text`) + `<ds>.pbc_map` (`entry, document_id`) |
-| Idle | The service sleeps after 15 min idle; the first query wakes it (a few seconds). |
+- Synthetic data: two fictional companies from the challenge. It has not been tested on real company books.
+- Final verdicts were not known at the end of the event; the 15 final cases are accuse-ready by our own standard, not confirmed.
+- A fresh clone shows empty pages until the pipeline has run: the document cache and findings are git-ignored. The recording shows our hackathon run.
+- The ledger-entry view queries ClickHouse, so it needs the ClickHouse key.
+- Drafts need an auditor's judgement. PaperTrail proposes; a person decides.
 
-To create your own API key instead of sharing one: ClickHouse Cloud → organisation **Settings → API keys → New key**
-(needs an org invite from Utkarsh), then put its id/secret in `.env`.
+## 📜 Provenance
 
-Example queries (any teammate can run them in the SQL console or with `python scripts/ch.py "..."`):
-
-```sql
--- who approves their own entries
-SELECT preparer, source, count() FROM final.ledger WHERE preparer_id != '' AND preparer_id = approver_id GROUP BY 1, 2 ORDER BY 3 DESC;
--- full-text search across every document we have paid for
-SELECT filename, substring(text, 1, 300) FROM final.docs WHERE text ILIKE '%bank details%' LIMIT 20;
-```
-
-## 4. The final (Sun 09:00–14:00)
-
-**Roles (important for units):**
-- **PBC operator (one laptop only):** the only person who runs `scripts/pbc.py final …`. The cache lives in
-  `data/final/pbc/` on that machine; a second machine asking for the same entry **pays again**.
-- **Analysts:** work from ClickHouse (`final.ledger`, `final.docs`) and `data/final/screens.md`; send the operator
-  lists of entry IDs to request.
-- **Accuser (team lead):** the only person who runs `scripts/accuse.py final … --confirm-final`.
-
-**Already done Saturday night (free, 0 units):** the final dataset was released early as a free download. It is
-loaded into ClickHouse (`final` database, 1,077,766 lines, balanced), its records are in `data/final/records/`,
-and the screens have run: `data/final/screens.md` and **`data/final/plan.csv`** (124 entries to request, ranked by priority).
-To redo it from scratch (e.g. a teammate's fresh clone):
-
-```powershell
-git pull
-python scripts/load_clickhouse.py final   # final ledger + records into ClickHouse, records unpacked to data/final/records
-cd scripts; python screens.py final; cd ..   # schema self-check + free screens -> data/final/screens.md + plan.csv
-```
-
-- `load_clickhouse.py` must print `balanced=True`.
-- `screens.py` prints a schema self-check; any **ZERO** line means that family is absent or its memo template
-  changed — fix that screen before trusting it.
-
-**09:00 onwards — spend units in the order of PLAYBOOK.md §2 (operator):**
-
-```powershell
-python scripts/pbc.py final --plan 4                             # all 124 plan entries (or --plan 1, 2, 3 for higher priorities first)
-python scripts/rules.py final                                    # first pass of the rules over what arrived
-python scripts/followups.py final --file fu.txt                  # round 2: payslips of people whose own act shows; credited invoices of reversed-sales reps
-python scripts/pbc.py final --file fu.txt --only-these           # request them (repeat rules + followups until it lists 0)
-python scripts/ocr.py final                                      # scanned documents: one cheap Gemini read each (0 units)
-python scripts/rules.py final                                    # RED / AMBER / GREEN per person -> also data/final/findings.json
-python scripts/ocr.py final --confirm                            # second opinion only for scans behind a RED
-python scripts/review.py final                                   # Gemini Pro veto + accusation drafts in data/final/accusations/
-python scripts/review.py final --summaries                       # one-line summaries for reviews that lack one (verdicts untouched)
-python server.py                                                 # the auditor UI -> http://localhost:8765 (sign-in, file, withdraw)
-python scripts/links.py final                                    # employee <-> supplier/payee links (addresses, households, accounts)
-python scripts/actions.py final                                  # change-log actions vs access rights
-python scripts/show.py final GJ-2025-0001234 -k purchase_order,goods_receipt   # read an entry's documents
-```
-
-Useful flags for `pbc.py`: `--only kind1,kind2` (download only those document kinds — saves rate limit),
-`--only-these` (download documents of these entries only), `--no-index` (skip the ClickHouse re-index; run
-`python scripts/pbc.py final --index` later).
-
-**Accusing (lead only):**
-1. `rules.py` shows **RED** for one person **and** the 6-point standard in RULES.md §9 holds.
-2. Write `data/final/accusations/<name>.json`:
-   ```json
-   {"name": "First M. Last", "employee_id": "123456", "transaction_ids": ["GJ-..."],
-    "document_ids": ["doc-..."], "reasoning": "50-4000 chars naming the documents"}
-   ```
-3. `python scripts/accuse.py final data/final/accusations/<name>.json --confirm-final`
-   (checks every document was received by us and the field limits before sending; logs to `data/final/accusations.jsonl`).
-4. Cite **only** the scheme's own entries. Anything still AMBER at 13:30 is **not** filed.
-5. Withdraw a final accusation you stop believing, before 14:00: Accuse tab → *Withdraw accusation* (logged in `accusations.jsonl`).
-
-**Never do:** request the payment entry of an invoice (the invoice entry already includes the payment), request
-the same entry twice, accuse on a pattern alone (thresholds, volume, self-approval, timing, a shared surname).
-
-## 5. Script reference
-
-| Script | What it does | Units |
-|---|---|---|
-| `scripts/load_clickhouse.py <ds>` | load ledger + record CSVs into ClickHouse, unpack records to `data/<ds>/records` | 0 |
-| `scripts/params.py <ds>` | thresholds + control accounts from the company's own policies, authority matrix and ledger | 0 |
-| `scripts/screens.py <ds>` | free ledger screens + schema self-check → `screens.md` + ranked `plan.csv` (+ recall check on practice) | 0 |
-| `scripts/pbc.py <ds> IDs… / --plan N` | request documents (cache, idempotency key, 1 ID/request), download, extract text, index | **1 per new ID** |
-| `scripts/ocr.py <ds> [--confirm] [--eval model]` | scans read once by the cheapest model; `--confirm` = second opinion for scans behind a RED → `data/<ds>/ocr/` | 0 |
-| `scripts/followups.py <ds> [--file f]` | round 2: one payslip per person whose own act shows on a lead; credited invoices of reps whose bonus rests on reversed sales | 0 (lists entries) |
-| `scripts/payslip.py <ds> "Name"` | latest payslip entry of a person (their personnel file comes with it) | 0 |
-| `scripts/review.py <ds> [--person] [--all-amber] [--summaries]` | Gemini Pro veto on RED cases (innocent explanation?), case value, one-line summary, accusation drafts | 0 |
-| `scripts/llm.py` / `twofa.py` / `standards.py` | Gemini routing + run log / Vonage Verify / Tavily standards lookup | 0 |
-| `server.py` + `ui/` | auditor UI (React + Framer Motion) with sign-in: `python server.py` → http://localhost:8765; `--add-reviewer "Name"`; self-check `--selftest` | 0 (requests only on click) |
-| `app.py` | fallback UI: `python -m streamlit run app.py --server.address localhost` | 0 (requests only on click) |
-| `scripts/rules.py <ds> [--person "Name"]` | rule engine over cached documents | 0 |
-| `scripts/links.py <ds>` | links between employees and outside parties | 0 |
-| `scripts/actions.py <ds>` | change-log census vs access rights | 0 |
-| `scripts/show.py <ds> IDs [-k kinds] [-x kinds]` | print an entry's documents | 0 |
-| `scripts/accuse.py <ds> file.json [--confirm-final]` | validated accusation | 0 |
-| `scripts/ch.py "SQL"` | run SQL on ClickHouse | 0 |
-| `scripts/doctext.py files…` | text of HTML / PDF / CSV documents | 0 |
-
-## 6. Repo layout
-
-```
-PaperTrail/
-├── README.md  RULES.md  PLAYBOOK.md  requirements.txt
-├── scripts/                      # all tooling (Python stdlib + lxml + pymupdf)
-├── data/
-│   └── practice/
-│       ├── ledger.csv, records/  # practice data (committed)
-│       ├── accusations/*.json    # practice accusation drafts (examples)
-│       ├── screens.md, plan.csv  # practice screen output + request plan
-│       └── pbc/ docs/ docs_text/ ocr/ findings.json   # PBC cache + derived text (git-ignored, local only)
-│   └── final/
-│       ├── records/              # final company records (committed; free download)
-│       ├── screens.md, plan.csv  # free screens and the ranked request plan (124 entries)
-│       └── ledger.csv.gz         # 26 MB free download (git-ignored; ClickHouse has it)
-├── teamtoken.txt                 # git-ignored — you create it
-└── .env                          # git-ignored — you create it
-```
-
-## 7. Troubleshooting
-
-| Symptom | Fix |
-|---|---|
-| `HTTP 401` from audit-clue | `teamtoken.txt` missing/expired — get the current token |
-| `HTTP 429` | rate limit (60/min incl. downloads) — scripts wait and retry automatically |
-| `HTTP 400 BAD_BODY` on pbc | a malformed ID list — pass IDs separated by spaces |
-| ClickHouse `HTTP 401/403` | wrong key in `.env`, or Query API endpoints switched off in the service settings |
-| ClickHouse slow first query | service waking from idle — retry |
-| `screens.py` shows `ZERO` | the final ledger uses different memo/account wording — adapt that screen's pattern |
-| scanned receipts show `[scanned PDF …]` / `[.jpg file …]` | run `python scripts/ocr.py <ds>`; a `<id>.disagree.txt` in `data/<ds>/ocr/` means the two models read different amounts — open the image yourself |
-| `ocr.py` HTTP 403/401 | `GEMINI_API_KEY` missing or not a Gemini Developer API key (it uses generativelanguage.googleapis.com) |
-| `rules.py` finds nothing | nothing fetched yet — rules run only on documents in `data/<ds>/` |
+Built in one weekend at **Big Berlin Hack**, 28–29 November 2026, for the **Cortea** track "Audit Clue: Who Cooked
+the Books?", by **[Utkarsh Midha](https://github.com/UtkarshMidha)**, **[Nodirbek Saidov](https://github.com/NodrrS)**,
+**[Karthikeyan Rajendran](https://github.com/krkzero9)** and **[Bhuvanesh Samidurai](https://github.com/Bhuvanesh-samidurai)**.
+All companies, people and records are invented by the challenge.
