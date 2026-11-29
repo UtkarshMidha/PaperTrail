@@ -281,6 +281,13 @@ for row in change_rows:
         actor_pid = pid_name(who)[1]
         if actor_pid and actor_pid not in new:
             F(pid_name(who)[0], "RED", "WIR2 recorded a journal approval in someone else's name", rec, f"{who}: {old} -> {new}", [did])
+# WIR6: one person prepared AND approved a wire to a payee outside the supplier list (no second person) -> round-2 lead
+doc_entry = {d: e for e, m in entry_docs.items() for d in m.values()}
+for did, fn, t in by_kind["wire_instruction"]:
+    prep, appr, ben = pid_name(fld(t, "Prepared by"))[0], pid_name(fld(t, "Approved by"))[0], fld(t, "Beneficiary name")
+    if prep and prep == appr and ben and ben not in suppliers:
+        F(prep, "AMBER", "WIR6 prepared and approved a wire to an outside payee alone (no second person)", doc_entry.get(did, ""),
+          f"{ben}: prepared and approved by {prep}", [did])
 
 # ---------- SUPPLIERS ----------
 acct_suppliers = defaultdict(set)
@@ -464,6 +471,11 @@ for e, m in entry_docs.items():
                          or f"({pid}),GJ" in ch and "bank_ref" in ch or party_role.get(sup, {}).get(n))
         F(n, "RED" if acted else "AMBER", "SUP9 supplier payment diverted to an account held by this person's household" + ("" if acted else " (no act seen)"),
           e, f"{sup}: paid to {acct} ({hname}, {addr}) instead of the master account {master}", ev + ([people[n]["doc"]] if n in people else []))
+    if not linked:  # household not known yet: the employees on the payment's thread (and who keyed it) are round-2 leads
+        on_thread = set(re.findall(r"([A-Z][\w'-]+ [A-Z]\. [A-Z][\w'-]+) \(p-\d+\)", corr)) | {pid_name(fld(pi, "Beneficiary account keyed manually by"))[0]}
+        for n in on_thread & set(by_name):
+            F(n, "AMBER", "SUP9a supplier payment diverted from the vendor master account; on its thread (household not checked yet)", e,
+              f"{sup}: paid to {acct} ({hname}) instead of the master account {master}", ev)
 
 # ---------- PAY6 / PAY7: payroll changed by someone else (leaver reactivated, bank account switched) ----------
 pid_name_of = {v["pid"]: n for n, v in people.items() if v.get("pid")}

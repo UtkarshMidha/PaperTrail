@@ -186,7 +186,7 @@ dict(id="S12", rules="K1 K2 K3", title="Stock count adjustments: inventory_chang
 sql=f"""SELECT entry, any(posting_date) AS d, any(memo) AS m, any(preparer) AS prep, any(approver) AS appr,
        round(sumIf(debit, account = '{A['inventory']}') - sumIf(credit, account = '{A['inventory']}'), 2) AS inventory_change, entry AS request_this
 FROM {L} WHERE memo ILIKE '%count adjustment%' GROUP BY entry ORDER BY inventory_change DESC""",
-plan=[dict(when=lambda r: float(r["inventory_change"]) > 0 and "correction" not in r["m"], take=5, prio=2, subject="m",
+plan=[dict(when=lambda r: float(r["inventory_change"]) > 0 and "correction" not in r["m"], take=100, prio=2, subject="m",  # every count gain: a small site's bonus can turn on a small one
            check="stock_count_sheet: counted by, tally vs recount, amended quantity + reason, third-party/customer stock; movements support?"),
       dict(when=lambda r: float(r["inventory_change"]) < -1000, take=0, prio=4, subject="m", check="loss lines just under the write-off tolerance")]),
 

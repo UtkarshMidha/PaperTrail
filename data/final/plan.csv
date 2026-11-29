@@ -78,6 +78,20 @@ priority,screen,rules,subject,entry,check
 2,S12,K1 K2 K3,Stock count adjustment SC-2025-Q4-SITE-03,GJ-2025-0427025,"stock_count_sheet: counted by, tally vs recount, amended quantity + reason, third-party/customer stock; movements support?"
 2,S12,K1 K2 K3,Stock count adjustment SC-2025-Q1-SITE-08,GJ-2025-0094567,"stock_count_sheet: counted by, tally vs recount, amended quantity + reason, third-party/customer stock; movements support?"
 2,S12,K1 K2 K3,Stock count adjustment SC-2025-Q4-SITE-02,GJ-2025-0427536,"stock_count_sheet: counted by, tally vs recount, amended quantity + reason, third-party/customer stock; movements support?"
+2,S12,K1 K2 K3,Stock count adjustment SC-2025-Q2-SITE-03,GJ-2025-0201748,"stock_count_sheet: counted by, tally vs recount, amended quantity + reason, third-party/customer stock; movements support?"
+2,S12,K1 K2 K3,Stock count adjustment SC-2025-Q3-SITE-04,GJ-2025-0308223,"stock_count_sheet: counted by, tally vs recount, amended quantity + reason, third-party/customer stock; movements support?"
+2,S12,K1 K2 K3,Stock count adjustment SC-2025-Q1-SITE-05,GJ-2025-0094082,"stock_count_sheet: counted by, tally vs recount, amended quantity + reason, third-party/customer stock; movements support?"
+2,S12,K1 K2 K3,Stock count adjustment SC-2025-Q2-SITE-08,GJ-2025-0201832,"stock_count_sheet: counted by, tally vs recount, amended quantity + reason, third-party/customer stock; movements support?"
+2,S12,K1 K2 K3,Stock count adjustment SC-2025-Q4-SITE-04,GJ-2025-0427157,"stock_count_sheet: counted by, tally vs recount, amended quantity + reason, third-party/customer stock; movements support?"
+2,S12,K1 K2 K3,Stock count adjustment SC-2025-Q1-SITE-03,GJ-2025-0094758,"stock_count_sheet: counted by, tally vs recount, amended quantity + reason, third-party/customer stock; movements support?"
+2,S12,K1 K2 K3,Stock count adjustment SC-2025-Q4-SITE-09,GJ-2025-0426925,"stock_count_sheet: counted by, tally vs recount, amended quantity + reason, third-party/customer stock; movements support?"
+2,S12,K1 K2 K3,Stock count adjustment SC-2025-Q1-SITE-04,GJ-2025-0093213,"stock_count_sheet: counted by, tally vs recount, amended quantity + reason, third-party/customer stock; movements support?"
+2,S12,K1 K2 K3,Stock count adjustment SC-2025-Q3-SITE-02,GJ-2025-0308339,"stock_count_sheet: counted by, tally vs recount, amended quantity + reason, third-party/customer stock; movements support?"
+2,S12,K1 K2 K3,Stock count adjustment SC-2025-Q3-SITE-08,GJ-2025-0309709,"stock_count_sheet: counted by, tally vs recount, amended quantity + reason, third-party/customer stock; movements support?"
+2,S12,K1 K2 K3,Stock count adjustment SC-2025-Q3-SITE-07,GJ-2025-0307521,"stock_count_sheet: counted by, tally vs recount, amended quantity + reason, third-party/customer stock; movements support?"
+2,S12,K1 K2 K3,Stock count adjustment SC-2025-Q1-SITE-02,GJ-2025-0093237,"stock_count_sheet: counted by, tally vs recount, amended quantity + reason, third-party/customer stock; movements support?"
+2,S12,K1 K2 K3,Stock count adjustment SC-2025-Q2-SITE-07,GJ-2025-0202797,"stock_count_sheet: counted by, tally vs recount, amended quantity + reason, third-party/customer stock; movements support?"
+2,S12,K1 K2 K3,Stock count adjustment SC-2025-Q3-SITE-09,GJ-2025-0307326,"stock_count_sheet: counted by, tally vs recount, amended quantity + reason, third-party/customer stock; movements support?"
 2,S15,C1 C2 C3,Kenji N. Aldwell,GJ-2025-0090605,journal_voucher reason + support: capital request? asset number? invoices behind it; approver within limit
 2,S15,C1 C2 C3,Odile S. Blackby,GJ-2025-0091863,journal_voucher reason + support: capital request? asset number? invoices behind it; approver within limit
 3,S5,P5 (look-alike) / P1,Tomas P. Cromstead,GJ-2025-0087399,personnel_file HR actions (rehire?) and timesheet; account the pay goes to
