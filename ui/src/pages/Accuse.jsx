@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { api } from '../api'
-import { Icon, Panel } from '../ui'
+import { EntryModal, Icon, Panel } from '../ui'
 
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`
 const CHECKS = [
@@ -34,6 +34,12 @@ export default function Accuse({ data, ds, refresh }) {
   const [busy, setBusy] = useState('')
   const [result, setResult] = useState(null)
   const filed = new Set(data.filed.map((f) => f.name))
+  const [entry, setEntry] = useState(null)
+  const standing = draft && data.filed.find((f) => f.name === draft.accusation.name)
+  const withdraw = async () => {
+    if (!standing || !window.confirm(`Withdraw the accusation against ${standing.name}? It stops counting for or against the team.`)) return
+    setBusy('withdraw'); try { setResult({ withdrawn: await api.withdraw(ds, standing.id) }); refresh() } catch (e) { setResult({ error: e.message }) } setBusy('')
+  }
   const accusation = useMemo(() => draft && { ...draft.accusation, reasoning }, [draft, reasoning])
 
   useEffect(() => { setReasoning(draft?.accusation.reasoning || ''); setConfirm(false); setRid(''); setCode(''); setResult(null) }, [sel]) // eslint-disable-line
@@ -56,6 +62,7 @@ export default function Accuse({ data, ds, refresh }) {
 
   return (
     <div className="grid acc">
+      <EntryModal ds={ds} id={entry} onClose={() => setEntry(null)} />
       <Panel title="Drafts" explain="Gemini's review writes a draft only for accuse-ready cases. Nothing is filed until a person reads the case and presses File accusation. On the final, a wrong accusation counts against the team and stands until withdrawn.">
         {!data.drafts.length && <div className="empty">No drafts yet. Run the Gemini review on the Pipeline page.</div>}
         <div className="people">
@@ -64,6 +71,7 @@ export default function Accuse({ data, ds, refresh }) {
               <span style={{ fontWeight: 600 }}>{d.accusation.name}</span>
               {filed.has(d.accusation.name) ? <span className="pill green"><span aria-hidden="true">✓</span>Filed</span> : <span className="pill ghost">Draft</span>}
               <span className="muted" style={{ fontSize: 13 }}>{plural(d.accusation.transaction_ids.length, 'entry', 'entries')}, {plural(d.accusation.document_ids.length, 'document', 'documents')}</span>
+              {data.review[d.accusation.name]?.summary && <span className="draft-summary">{data.review[d.accusation.name].summary}</span>}
             </button>
           ))}
         </div>
@@ -73,8 +81,9 @@ export default function Accuse({ data, ds, refresh }) {
         <div className="grid">
           <Panel title={`Accuse ${draft.accusation.name}`} explain="The accusation names the person, the ledger entries that are part of what they did, the documents that prove it, and reasoning the judges read. The checklist is the same validation the server runs before sending.">
             <div className="grid" style={{ gap: 14 }}>
+              {data.review[draft.accusation.name]?.summary && <p className="summary"><b>In short:</b> {data.review[draft.accusation.name].summary}</p>}
               <div className="muted">Employee number <span className="mono" style={{ color: 'var(--ink)' }}>{draft.accusation.employee_id}</span></div>
-              <div>{draft.accusation.transaction_ids.slice(0, 24).map((e) => <span key={e} className="chip mono">{e}</span>)}
+              <div>{draft.accusation.transaction_ids.slice(0, 24).map((e) => <button key={e} className="chip mono link-chip" onClick={() => setEntry(e)} title="Open the ledger entry and its documents">{e}</button>)}
                 {draft.accusation.transaction_ids.length > 24 && <span className="chip">+{draft.accusation.transaction_ids.length - 24} more</span>}</div>
               <label htmlFor="reason" style={{ fontWeight: 600 }}>Reasoning</label>
               <textarea id="reason" className="reason" value={reasoning} onChange={(e) => setReasoning(e.target.value)} />
@@ -105,10 +114,11 @@ export default function Accuse({ data, ds, refresh }) {
               )}
               {final && !data.twofa && <p className="muted" style={{ margin: 0 }}>Vonage is not configured, so the confirmation box is the only lock.</p>}
               <div><button className={`btn ${final ? 'danger' : 'primary'}`} disabled={!canFile || busy === 'file'} onClick={file}>
-                {busy === 'file' ? 'Filing…' : already ? 'Already filed' : 'File accusation'}</button></div>
+                {busy === 'file' ? 'Filing…' : already ? 'Already filed' : 'File accusation'}</button>
+                {final && standing && <button className="btn light" onClick={withdraw} disabled={busy === 'withdraw'}>{busy === 'withdraw' ? 'Withdrawing…' : 'Withdraw accusation'}</button>}</div>
               <AnimatePresence>{result && (
                 <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className={result.error ? 'err' : 'tile'} role="status">
-                  {result.error ? result.error : result.correct === true ? `Filed. Cortea says this accusation is correct.`
+                  {result.error ? result.error : result.withdrawn ? 'Withdrawn: it no longer stands.' : result.correct === true ? `Filed. Cortea says this accusation is correct.`
                     : result.correct === false ? 'Filed. Cortea says this accusation is wrong, and it is counted. Check which rule produced it before filing another.' : `Filed. Accusation ${result.accusation_id || ''} stands until withdrawn.`}
                 </motion.div>
               )}</AnimatePresence>

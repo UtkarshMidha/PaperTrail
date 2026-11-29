@@ -33,8 +33,10 @@ SCHEMA = {"type": "object", "properties": {
     "innocent_explanation_found": {"type": "boolean"}, "innocent_explanation": {"type": "string"},
     "person_acted": {"type": "boolean"}, "identifiers": {"type": "array", "items": {"type": "string"}},
     "verdict": {"type": "string", "enum": ["accuse", "hold"]}, "missing": {"type": "string"},
-    "reasoning": {"type": "string"}},
-    "required": ["innocent_explanation_found", "person_acted", "identifiers", "verdict", "reasoning"]}
+    "reasoning": {"type": "string"}, "summary": {"type": "string"}},
+    "required": ["innocent_explanation_found", "person_acted", "identifiers", "verdict", "reasoning", "summary"]}
+SUMMARY = ("Compress this audit finding into one or two plain sentences (at most 260 characters) for a case list: who, what "
+           "they did, and the money involved. Use only facts stated in the text; add no names, numbers or claims.\n\n")
 
 
 def full_text(did):
@@ -93,6 +95,19 @@ for r in csv.DictReader(lines[next((i for i, l in enumerate(lines) if not l.stri
     staff[r["Name"]] = r
 people = json.loads((D / "findings.json").read_text(encoding="utf-8"))
 out = []
+if "--summaries" in sys.argv:  # one-line summaries for existing reviews, compressed from their reasoning (verdicts untouched)
+    done = {}  # reasoning -> summary
+    for r in json.loads((D / "review.json").read_text(encoding="utf-8")):
+        if r.get("reasoning") and not r.get("summary") and r.get("red"):
+            done[r["reasoning"]] = generate(ds, ROUTES["review"][0], [{"text": SUMMARY + f"Person: {r['person']} ({r['title']})\n{r['reasoning']}"}],
+                                            "summary", r["person"], {"type": "object", "properties": {"summary": {"type": "string"}}, "required": ["summary"]})["summary"].strip()
+            print(f"{r['person']}: {done[r['reasoning']]}")
+    rows = json.loads((D / "review.json").read_text(encoding="utf-8"))  # re-read: a review may have run meanwhile; fill gaps only
+    for r in rows:
+        if not r.get("summary") and r.get("reasoning") in done:
+            r["summary"] = done[r["reasoning"]]
+    (D / "review.json").write_text(json.dumps(rows, indent=1), encoding="utf-8")
+    sys.exit()
 (D / "accusations").mkdir(exist_ok=True)
 for p in people:
     name, fs = p["person"], p["findings"]
@@ -128,7 +143,8 @@ for p in people:
               f"Findings from deterministic rules:\n{facts}\n\n{LOOKALIKES}\n\n{STANDARD}\n\n"
               + (f"Company policy from the records zip:{policy}\n\n" if policy else "") + f"Cited documents:\n{pack}\n\n"
               "Decide from these documents only. 'reasoning': 300-1500 characters for the judges, naming the document IDs and "
-              "saying why the innocent explanations fail (or, if hold, what is missing).")
+              "saying why the innocent explanations fail (or, if hold, what is missing). 'summary': one or two plain sentences "
+              "(at most 260 characters): who did what, and the money involved.")
     small, big = ROUTES["review"]
     v = generate(ds, small, [{"text": prompt}], "review", name, SCHEMA)
     model = small

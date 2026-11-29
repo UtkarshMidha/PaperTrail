@@ -14,7 +14,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / os.environ.get("PT_DATA", "data")  # PT_DATA=data_demo keeps exploration apart from the scored cache
 ROUTES = {"ocr": ("gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3.1-pro-preview"),  # pinned (the -latest aliases resolve here today)
-          "extract": ("gemini-3.8-flash",), "review": ("gemini-3.8-flash", "gemini-3.1-pro-preview")}
+          # review: the reasoning model reads every case; on the final a second independent Pro read must agree (a hold wins)
+          "extract": ("gemini-3.8-flash",), "review": ("gemini-3.1-pro-preview", "gemini-3.1-pro-preview")}
 THINK = {"ocr": "low", "ocr-tiebreak": "low", "ocr-eval": "low"}  # transcription needs no reasoning; review keeps the model default
 # shortcut: approximate USD per 1M tokens (input, output) for the run log's cost column; replace with Google's price sheet
 PRICE = {"gemini-3.5-flash-lite": (0.10, 0.40), "gemini-3.8-flash": (0.30, 2.50), "gemini-3.1-pro-preview": (2.00, 12.00)}

@@ -38,6 +38,14 @@ def send(ds, a):
     return r
 
 
+def withdraw(ds, accusation_id):
+    """Final only: take back a standing accusation (logged next to the filings)."""
+    r = _req("DELETE", f"/api/{ds}/accuse/{accusation_id}")
+    with open(ROOT / "data" / ds / "accusations.jsonl", "a", encoding="utf-8") as f:
+        f.write(json.dumps({"withdrawn": accusation_id, "response": r}) + "\n")
+    return r
+
+
 if __name__ == "__main__":
     ds, path = sys.argv[1], sys.argv[2]
     assert ds in ("practice", "final")

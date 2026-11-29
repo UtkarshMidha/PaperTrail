@@ -1,12 +1,13 @@
 import { motion } from 'framer-motion'
 import { CountUp, Panel, Radar, Ring, VerdictPill, money } from '../ui'
 
-const ruleText = (rule) => rule.replace(/^[A-Z]+\d*[a-z]?\s*/, '')
+const SCHEME = [['PAY', 'Ghost employees'], ['SUP', 'Supplier payments'], ['WIR', 'Payee payments'], ['AP', 'Paid twice'], ['EXP', 'Expense claims'],
+  ['SA', 'Year-end sales'], ['CAP', 'Capitalisation'], ['K', 'Stock counts']]
+const scheme = (code) => (SCHEME.find(([p]) => code.startsWith(p)) || ['', code])[1]
 
 function Chain({ c }) {
   const nodes = [
-    ['Person', c.person, c.title],
-    ['What they did', ruleText(c.rule), c.ruleCode],
+    ['Scheme', scheme(c.ruleCode), `rule ${c.ruleCode}`],
     ['Ledger entries', c.entries, 'cited in the accusation'],
     ['Documents', c.documents, 'each one received from the client'],
     ['At stake', `$${money(c.value)}`, c.basis],
@@ -36,7 +37,7 @@ export default function Overview({ data, go }) {
   const leadFindings = lead && findings.find((p) => p.person === lead.person)
   const topRed = leadFindings?.findings.find((f) => f.level === 'RED')
   const c = lead && {
-    person: lead.person, title: lead.title, value: lead.value, basis: lead.value_basis, entries: lead.entries.length,
+    person: lead.person, title: lead.title, summary: lead.summary, value: lead.value, basis: lead.value_basis, entries: lead.entries.length,
     documents: lead.documents.length, rule: topRed?.rule || '', ruleCode: (topRed?.rule || '').split(' ')[0],
   }
   const cleared = counts.cleared
@@ -65,7 +66,7 @@ export default function Overview({ data, go }) {
         actions={lead && <VerdictPill review={lead} />}>
         <div className="hero-body">
           <div className="chain-stage">
-            {c ? (<><h3>{c.person}</h3><Chain c={c} /></>) : (
+            {c ? (<><h3>{c.person}</h3><p className="hero-sub">{c.title}{c.summary ? ` · ${c.summary}` : ''}</p><Chain c={c} /></>) : (
               <div className="empty">No accuse-ready case yet. Request the priority-1 documents, run the rules, then review the RED cases with Gemini.</div>
             )}
           </div>
@@ -106,7 +107,7 @@ export default function Overview({ data, go }) {
         <div className="verd-bars">
           <div className="verd-head">
             {[['Accuse-ready', counts.ready], ['On hold', counts.hold], ['Cleared', cleared]].map(([k, v]) => (
-              <div key={k}><div className="muted">{k}</div><CountUp value={(100 * v) / total} suffix="%" /></div>
+              <div key={k}><div className="muted">{k}</div><CountUp value={v} /><div className="muted pct">{Math.round((100 * v) / total)}%</div></div>
             ))}
           </div>
           <div className="stack" role="img" aria-label={`Accuse-ready ${counts.ready}, on hold ${counts.hold}, cleared ${cleared}`}>

@@ -3,8 +3,8 @@
 Goal: **find the people, cite only their entries, spend the fewest PBC units, accuse nobody innocent.**
 Rules live in [RULES.md](RULES.md) (company-agnostic). This file is the order of work.
 
-Practice with these rules: **5 accusations filed, 5 correct; the first-pass request plan reaches all 5 confirmed
-culprits for 55 units; `rules.py` marks exactly those 5 RED and nobody else.**
+Practice with these rules: **all 6 culprits found (case closed); a fresh run of the pipeline reaches all 6 for 66 units,
+and `rules.py` marks exactly those 6 RED and nobody else.**
 
 ---
 
@@ -20,7 +20,7 @@ culprits for 55 units; `rules.py` marks exactly those 5 RED and nobody else.**
 ## 1. Already done (Saturday night, 0 units)
 
 The final ledger (1,077,766 lines, 460,795 entries) and records were downloaded, loaded into ClickHouse database
-`final` (balanced), and screened. Output: `data/final/screens.md` and **`data/final/plan.csv` (93 entries)**.
+`final` (balanced), and screened. Output: `data/final/screens.md` and **`data/final/plan.csv` (124 entries)**.
 All schema self-checks are OK: the final uses the practice templates, plus two new families (capitalisation
 journals, stock count adjustments) and two new policies (`POL-CAP`, `POL-STK`).
 
@@ -35,17 +35,17 @@ python scripts/ch.py "SELECT count() FROM final.ledger"     # 1077766 — if not
 
 | Step | Command | Units | What it settles |
 |---|---|---|---|
-| 1 | `python scripts/pbc.py final --plan 1` | 42 | 10 suppliers paid twice under altered invoice numbers · 10 single-preparer recurring payees · 22 high-pay records created in-year |
+| 1 | `python scripts/pbc.py final --plan 1` | 50 | 10 suppliers paid twice under altered invoice numbers · 10 single-preparer recurring payees · high-pay and ghost-like records created in-year (no ledger footprint, flat pay) |
 | 2 | `python scripts/rules.py final` · `links.py final` · `actions.py final` | 0 | RED / AMBER per person |
-| 3 | one **payslip of the person each AMBER names** (bank-notice filer, payee preparer, record creator) — `pbc.py final GJ-…` | ~1 each (~25) | home address / household → RED or GREEN |
-| 4 | `python scripts/pbc.py final --plan 2` | +39 | capitalisation (2 preparers) · count gains (5) · cut-off reps (23) · expense claimants (9) |
+| 3 | `python scripts/followups.py final --file fu.txt` then `pbc.py final --file fu.txt --only-these` | ~1 each (~15) | payslip of each person whose own act shows (home, household, accounts) and credited invoices of reversed-sales reps → RED or GREEN |
+| 4 | `python scripts/pbc.py final --plan 2` | +62 | capitalisation (2 preparers) · every count gain (19) · cut-off reps (23) · claimants bunched under the approval line (6 × 2) |
 | 5 | `ocr.py final` → `rules.py final` → `ocr.py final --confirm` | 0 | scans read once by Flash-Lite; second opinion only for scans behind a RED |
-| 6 | `python scripts/review.py final` | 0 | Gemini veto (innocent explanation?), case value, accusation drafts in `data/final/accusations/` |
+| 6 | `python scripts/review.py final` | 0 | Gemini Pro veto (innocent explanation?; two reads must agree), case value, one-line summary, drafts in `data/final/accusations/` |
 | 6b | read the new families yourself: `python scripts/show.py final GJ-… -k journal_voucher,stock_count_sheet,incentive_statement` | 0 | C1/C2, K1–K3, SA2 (see §5) |
-| 6c | `python -m streamlit run app.py` → Accuse tab (Vonage code) or `accuse.py final x.json --confirm-final` | 0 | file only accuse-ready drafts you have read |
+| 6c | `python server.py` → sign in → Accuse tab (Vonage code), or `accuse.py final x.json --confirm-final` | 0 | file only accuse-ready drafts you have read; withdraw doubtful ones before 14:00 |
 | 7 | `python scripts/pbc.py final --plan 3` (and 4 if budget allows) | +10 (+2) | fast-paid suppliers, leavers paid for months, approvals outside delegation |
 
-Expected total ≈ **93 + ~40 follow-ups ≈ 135 units** for 20 people (practice: the same screens reach all 6 culprits with 46).
+Expected total ≈ **124 plan entries + ~15 follow-ups ≈ 139 units** for 15 accuse-ready people (practice: all 6 culprits with 66).
 Stop requesting a family as soon as it stops producing RED.
 
 ## 3. What the free screens found on the final (Saturday night)

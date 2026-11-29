@@ -114,6 +114,14 @@ Parameters (from the company's own records/data): {"expense_second_approval": 50
 | Wei T. Cromwood | Maintenance engineer | 10770 | 4282 | 2.51 | 2025-05 | 1 | 9 | GJ-2025-0015788 |
 | Kenji W. Everford | Production technician | 7478 | 4492 | 1.66 | 2025-05 | 1 | 9 | GJ-2025-0015702 |
 
+## S4c [P1 P3] In-year records with no footprint (never prepared or approved anything) and flat pay (no overtime/shift variation): ghost-like
+2 rows
+
+| name | title | first | payslips | pay_cv | request_this |
+|---|---|---|---|---|---|
+| Kenji W. Everford | Production technician | 2025-05 | 9 | 0 | GJ-2025-0015702 |
+| Wei T. Cromwood | Maintenance engineer | 2025-05 | 9 | 0 | GJ-2025-0015788 |
+
 ## S4b [(threshold check)] Distribution of pay / title median (the outlier line should sit in a natural gap)
 8 rows
 
@@ -141,23 +149,23 @@ Parameters (from the company's own records/data): {"expense_second_approval": 50
 ## S6 [E2] Expense claims just under the second-approval line (500) WITH cents (receipted) vs whole amounts (allowances = look-alike)
 15 rows
 
-| who | claims | near_limit_cents | near_limit_whole | request_these |
-|---|---|---|---|---|
-| Emil K. Merwood | 79 | 19 | 0 | ['GJ-2025-0001704', 'GJ-2025-0003641', 'GJ-2025-0010493', 'GJ-2025-0010834', 'GJ |
-| Esme D. Northwell | 37 | 11 | 0 | ['GJ-2025-0001279', 'GJ-2025-0008180', 'GJ-2025-0011919', 'GJ-2025-0013393', 'GJ |
-| Lena T. Winley | 43 | 11 | 0 | ['GJ-2025-0002721', 'GJ-2025-0004363', 'GJ-2025-0004841', 'GJ-2025-0011889', 'GJ |
-| Robin P. Fenfield | 59 | 11 | 0 | ['GJ-2025-0005916', 'GJ-2025-0007445', 'GJ-2025-0011326', 'GJ-2025-0011449', 'GJ |
-| Omar F. Carrman | 84 | 11 | 0 | ['GJ-2025-0004654', 'GJ-2025-0005043', 'GJ-2025-0007373', 'GJ-2025-0008107', 'GJ |
-| Diego C. Blackley | 87 | 5 | 0 | ['GJ-2025-0021300', 'GJ-2025-0027396', 'GJ-2025-0027646', 'GJ-2025-0030262', 'GJ |
-| Aisha A. Langwell | 81 | 4 | 0 | ['GJ-2025-0022151', 'GJ-2025-0026616', 'GJ-2025-0032033', 'GJ-2025-0040082'] |
-| Alex D. Everman | 4 | 2 | 0 | ['GJ-2025-0017969', 'GJ-2025-0021858'] |
-| Vera D. Cromton | 26 | 2 | 0 | ['GJ-2025-0007360', 'GJ-2025-0031052'] |
-| Nora L. Oakford | 26 | 2 | 0 | ['GJ-2025-0010537', 'GJ-2026-0044140'] |
-| Fatima D. Oakby | 31 | 2 | 0 | ['GJ-2025-0029101', 'GJ-2025-0034196'] |
-| Mateo D. Garwick | 34 | 2 | 12 | ['GJ-2025-0024577', 'GJ-2025-0028776'] |
-| Peter L. Pemmore | 36 | 2 | 0 | ['GJ-2025-0006832', 'GJ-2025-0007606'] |
-| Anton L. Thornwick | 41 | 2 | 0 | ['GJ-2025-0019716', 'GJ-2025-0032953'] |
-| Riley A. Whitton | 2 | 1 | 0 | ['GJ-2025-0033022'] |
+| who | claims | near_limit_cents | near_limit_whole | just_over | request_these |
+|---|---|---|---|---|---|
+| Lena T. Winley | 43 | 11 | 0 | 0 | ['GJ-2025-0002721', 'GJ-2025-0004363', 'GJ-2025-0004841', 'GJ-2025-0011889', 'GJ |
+| Esme D. Northwell | 37 | 11 | 0 | 0 | ['GJ-2025-0001279', 'GJ-2025-0008180', 'GJ-2025-0011919', 'GJ-2025-0013393', 'GJ |
+| Emil K. Merwood | 79 | 19 | 0 | 1 | ['GJ-2025-0001704', 'GJ-2025-0003641', 'GJ-2025-0010493', 'GJ-2025-0010834', 'GJ |
+| Robin P. Fenfield | 59 | 11 | 0 | 1 | ['GJ-2025-0005916', 'GJ-2025-0007445', 'GJ-2025-0011326', 'GJ-2025-0011449', 'GJ |
+| Omar F. Carrman | 84 | 11 | 0 | 2 | ['GJ-2025-0004654', 'GJ-2025-0005043', 'GJ-2025-0007373', 'GJ-2025-0008107', 'GJ |
+| Nora L. Oakford | 26 | 2 | 0 | 0 | ['GJ-2025-0010537', 'GJ-2026-0044140'] |
+| Mateo D. Garwick | 34 | 2 | 12 | 0 | ['GJ-2025-0024577', 'GJ-2025-0028776'] |
+| Vera D. Cromton | 26 | 2 | 0 | 0 | ['GJ-2025-0007360', 'GJ-2025-0031052'] |
+| Diego C. Blackley | 87 | 5 | 0 | 4 | ['GJ-2025-0021300', 'GJ-2025-0027396', 'GJ-2025-0027646', 'GJ-2025-0030262', 'GJ |
+| Aisha A. Langwell | 81 | 4 | 0 | 3 | ['GJ-2025-0022151', 'GJ-2025-0026616', 'GJ-2025-0032033', 'GJ-2025-0040082'] |
+| Peter L. Pemmore | 36 | 2 | 0 | 1 | ['GJ-2025-0006832', 'GJ-2025-0007606'] |
+| Anton L. Thornwick | 41 | 2 | 0 | 1 | ['GJ-2025-0019716', 'GJ-2025-0032953'] |
+| Bruno L. Caldworth | 23 | 1 | 0 | 0 | ['GJ-2025-0002849'] |
+| Mei G. Drayford | 31 | 1 | 0 | 0 | ['GJ-2025-0008951'] |
+| Fatima D. Oakby | 31 | 2 | 0 | 2 | ['GJ-2025-0029101', 'GJ-2025-0034196'] |
 
 ## S6c [E6] Same employee claims the same amount to the cent on two different claims (one receipt claimed twice?)
 0 rows
@@ -294,7 +302,7 @@ Parameters (from the company's own records/data): {"expense_second_approval": 50
 0 rows
 
 
-## PBC plan: 46 entries = 46 units (priority: count) {1: 29, 2: 10, 3: 5, 4: 2} -> plan.csv
+## PBC plan: 55 entries = 55 units (priority: count) {1: 29, 2: 19, 3: 5, 4: 2} -> plan.csv
 
 ## Recall check against the confirmed accusations
 
@@ -302,5 +310,5 @@ Parameters (from the company's own records/data): {"expense_second_approval": 50
 - HIT  Cyrus C. Halworth: S3:GJ-2025-0000884
 - HIT  Callum E. Northwood: S1:GJ-2025-0028954, S1:GJ-2025-0033888
 - HIT  Nora S. Keston: S8:GJ-2025-0020869
-- HIT  Emil K. Merwood: S6:GJ-2025-0001704
+- HIT  Emil K. Merwood: S6:GJ-2025-0001704, S6:GJ-2025-0003641
 - HIT  Clara N. Merwell: S3:GJ-2025-0003082

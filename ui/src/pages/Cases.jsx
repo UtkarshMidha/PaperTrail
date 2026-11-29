@@ -1,14 +1,14 @@
 import { useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { api } from '../api'
-import { CountUp, Icon, JobLog, LevelPill, Modal, Panel, Skeleton, VerdictPill, money, useJob } from '../ui'
+import { CountUp, EntryModal, Icon, JobLog, LevelPill, Modal, Panel, Skeleton, VerdictPill, money, useJob } from '../ui'
 
 const FAMILY = [['PAY', 'P payroll ghosts'], ['WIR', 'W payees and approvals'], ['SUP', 'S supplier links'], ['AP', 'A purchase-to-pay'],
   ['EXP', 'E expenses'], ['SA', 'SA sales cut-off'], ['K', 'K stock counts'], ['C', 'C capitalisation'], ['AUTH', 'AUTH authority']]
 const ORDER = { RED: 0, AMBER: 1, GREEN: 2 }
 const top = (p) => p.findings.reduce((m, f) => Math.min(m, ORDER[f.level]), 2)
 
-function Finding({ f, ds, standards, openDoc }) {
+function Finding({ f, ds, standards, openDoc, openEntry }) {
   const [open, setOpen] = useState(false)
   const fam = FAMILY.find(([pre]) => f.rule.startsWith(pre))
   const std = fam && standards[fam[1]]
@@ -24,7 +24,7 @@ function Finding({ f, ds, standards, openDoc }) {
           <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} style={{ overflow: 'hidden' }}>
             <div className="finding-body">
               <p style={{ marginTop: 0 }}>{f.fact}</p>
-              <p className="muted" style={{ fontSize: 13 }}>Ledger reference: <span className="mono">{f.entry}</span></p>
+              <p className="muted" style={{ fontSize: 13 }}>Ledger reference: {/^GJ-/.test(f.entry) ? <button className="chip mono link-chip" onClick={() => openEntry(f.entry)}>{f.entry}</button> : <span className="mono">{f.entry}</span>}</p>
               <div>{f.documents.filter(Boolean).map((d) => (
                 <button key={d} className="doc-btn" onClick={() => openDoc(d)}><Icon name="doc" size={14} /> <span className="mono">{d}</span></button>
               ))}</div>
@@ -54,12 +54,14 @@ export default function Cases({ data, ds, refresh }) {
   const p = people.find((x) => x.person === sel) || shown[0]
   const r = p && data.review[p.person]
   const [doc, setDoc] = useState(null)
+  const [entry, setEntry] = useState(null)
   const { job, error, start, running } = useJob(() => refresh())
   const openDoc = async (id) => { setDoc({ id, loading: true }); setDoc(await api.doc(ds, id).catch((e) => ({ id, text: e.message }))) }
 
   if (!people.length) return <Panel title="Cases"><div className="empty">No findings yet. Request plan entries, then run the rules from the Pipeline page.</div></Panel>
   return (
     <div className="grid cases">
+      <EntryModal ds={ds} id={entry} onClose={() => setEntry(null)} />
       <Panel title="People" explain="Everyone a rule found something about, accuse-ready cases first, then evidence (◆), leads (▲) and cleared look-alikes (✓). Shapes and words carry the status, not colour alone.">
         <input className="search" placeholder="Search a name or role" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search people" />
         <div className="people">
@@ -86,7 +88,8 @@ export default function Cases({ data, ds, refresh }) {
                   <h2 className="case-title">{p.person}</h2>
                   <div className="muted" style={{ marginTop: 6 }}>{p.title}</div>
                   <div style={{ marginTop: 10, display: 'flex', gap: 8, flexWrap: 'wrap' }}><VerdictPill review={r} />
-                    {r && <span className="pill ghost">decided by {r.model}</span>}</div>
+                    {r && <span className="pill ghost">decided by {r.model}</span>}
+                    {r?.cost && <span className="pill ghost" title="Units: this case's own entries requested. Tokens and cost: model calls about this person.">{r.cost.units} units · {r.cost.tokens.toLocaleString()} tokens · ${r.cost.usd.toFixed(3)}</span>}</div>
                 </div>
                 <div style={{ textAlign: 'right' }}>
                   <div className="muted">At stake</div>
@@ -104,14 +107,15 @@ export default function Cases({ data, ds, refresh }) {
                   <div>{r.identifiers.map((x) => <span className="chip" key={x}>{x}</span>)}</div>
                   {r.innocent_explanation_found && <p className="err">Innocent explanation: {r.innocent_explanation}</p>}
                   {!r.ready && r.missing && <p className="muted" style={{ margin: 0 }}>Missing: {r.missing}</p>}
-                  <blockquote>{r.reasoning}</blockquote>
+                  {r.summary && <p className="summary"><b>In short:</b> {r.summary}</p>}
+                  <details className="reasoning" open={!r.summary}><summary>Full reasoning for the judges</summary><blockquote>{r.reasoning}</blockquote></details>
                 </div>
               ) : <div className="empty">Not reviewed yet. Gemini reviews RED cases automatically; leads can be reviewed on demand.</div>}
             </Panel>
 
             <Panel title="Findings and documents" explain="Each finding is one deterministic rule applied to documents we received. Open one to see the fact, the ledger entry, the documents behind it and the audit standard the rule comes from.">
               {[...p.findings].sort((a, b) => ORDER[a.level] - ORDER[b.level]).map((f, i) => (
-                <Finding key={i} f={f} ds={ds} standards={data.standards} openDoc={openDoc} />
+                <Finding key={i} f={f} ds={ds} standards={data.standards} openDoc={openDoc} openEntry={setEntry} />
               ))}
             </Panel>
           </motion.div>

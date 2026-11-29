@@ -24,10 +24,10 @@ def _call(url, body):
         return e.code, json.loads(e.read() or b"{}")
 
 
-def start(purpose="PaperTrail accusation"):
-    """Send a code; returns the request_id."""
+def start(purpose="PaperTrail accusation", to=None):
+    """Send a code (to the given phone, default VONAGE_TO); returns the request_id."""
     s, j = _call(API, {"brand": "PaperTrail", "code_length": 6,
-                       "workflow": [{"channel": env("VONAGE_CHANNEL", "sms"), "to": env("VONAGE_TO").lstrip("+")}]})
+                       "workflow": [{"channel": env("VONAGE_CHANNEL", "sms"), "to": (to or env("VONAGE_TO")).lstrip("+")}]})
     if s not in (200, 202):
         raise RuntimeError(f"Vonage Verify start failed ({s}): {j.get('title') or j}")
     return j["request_id"]

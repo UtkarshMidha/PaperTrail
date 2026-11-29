@@ -159,44 +159,88 @@ export function Modal({ open, title, onClose, children }) {
   )
 }
 
-/** Starts a pipeline step on the server and streams its output until it finishes. */
-export function useJob(onDone) {
-  const [job, setJob] = useState(null)
+/** Starts a pipeline step on the server and streams its output until it finishes.
+ *  `initial` is a job the server already knows (e.g. started before a tab switch): it is shown and, if running, followed. */
+export function useJob(onDone, initial = null) {
+  const [job, setJob] = useState(initial)
   const [error, setError] = useState('')
   const timer = useRef(null)
+  const follow = (id) => {
+    clearInterval(timer.current)
+    timer.current = setInterval(async () => {
+      const s = await api.job(id).catch(() => null)
+      if (!s) return
+      setJob(s)
+      if (s.status !== 'running') { clearInterval(timer.current); onDone?.(s) }
+    }, 800)
+  }
   useEffect(() => () => clearInterval(timer.current), [])
+  useEffect(() => {
+    if (initial && initial.id !== job?.id) setJob(initial)
+    if (initial?.status === 'running') follow(initial.id)
+  }, [initial?.id])  // eslint-disable-line react-hooks/exhaustive-deps
   const start = async (promise) => {
     setError('')
-    try {
-      const j = await promise
-      setJob(j)
-      clearInterval(timer.current)
-      timer.current = setInterval(async () => {
-        const s = await api.job(j.id).catch(() => null)
-        if (!s) return
-        setJob(s)
-        if (s.status !== 'running') { clearInterval(timer.current); onDone?.(s) }
-      }, 700)
-    } catch (e) { setError(e.message) }
+    try { const j = await promise; setJob(j); follow(j.id) } catch (e) { setError(e.message) }
   }
   return { job, error, start, running: job?.status === 'running' }
 }
 
+const ago = (t) => { const m = Math.round((Date.now() / 1000 - t) / 60); return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : `${Math.round(m / 60)} h ago` }
+
+/** Output of a step. Open while it runs; a finished run starts collapsed and opens on click. */
 export function JobLog({ job, error }) {
   const box = useRef(null)
-  useEffect(() => { if (box.current) box.current.scrollTop = box.current.scrollHeight }, [job?.lines?.length])
+  const [open, setOpen] = useState(job?.status === 'running')
+  useEffect(() => { if (job?.status === 'running') setOpen(true) }, [job?.status])
+  useEffect(() => { if (box.current) box.current.scrollTop = box.current.scrollHeight }, [job?.lines?.length, open])
   if (error) return <p className="err" role="alert">{error}</p>
   if (!job) return null
+  const head = job.status === 'running' ? <span className="dots">{job.label}: working</span>
+    : job.status === 'done' ? `${job.label}: finished${job.started ? ` ${ago(job.started)}` : ''}` : `${job.label}: failed (exit ${job.code}). The last lines say why.`
   return (
-    <div className="joblog" ref={box} aria-live="polite">
-      <div className="state">
-        {job.status === 'running' ? <span className="dots">{job.label}: working</span>
-          : job.status === 'done' ? `${job.label}: finished` : `${job.label}: failed (exit ${job.code}). The last lines say why.`}
-      </div>
-      {job.lines.slice(-80).map((l, i) => (
-        <motion.div key={Math.max(0, job.lines.length - 80) + i} className="line" initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }}>{l}</motion.div>
-      ))}
+    <div className={`joblog ${open ? '' : 'closed'}`} aria-live="polite">
+      <button className="state" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <span aria-hidden="true" className="caret">{open ? '▾' : '▸'}</span>{head}
+        {!open && <span className="lines-n">{job.lines.length} lines</span>}
+      </button>
+      {open && (
+        <div className="lines" ref={box}>
+          {job.lines.slice(-120).map((l, i) => (
+            <motion.div key={Math.max(0, job.lines.length - 120) + i} className="line" initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }}>{l}</motion.div>
+          ))}
+        </div>
+      )}
     </div>
+  )
+}
+
+/** Traceability: a ledger entry's own lines, then any of its documents, one click each. */
+export function EntryModal({ ds, id, onClose }) {
+  const [e, setE] = useState(null)
+  const [doc, setDoc] = useState(null)
+  useEffect(() => { setE(null); setDoc(null); if (id) api.entry(ds, id).then(setE).catch((x) => setE({ error: x.message })) }, [ds, id])
+  const open = async (d) => { setDoc({ ...d, text: 'Loading…' }); const r = await api.doc(ds, d.id).catch((x) => ({ text: x.message })); setDoc({ ...d, ...r }) }
+  return (
+    <Modal open={!!id} title={doc ? `${id} › ${doc.filename}` : `Ledger entry ${id}`} onClose={onClose}>
+      {doc ? (<>
+        <div style={{ padding: '12px 22px 0' }}><button className="btn light sm" onClick={() => setDoc(null)}>Back to the entry</button>
+          {doc.ocr && <span className="pill amber" style={{ marginLeft: 8 }}>Read from a scan by Gemini</span>}</div>
+        <pre>{doc.text || 'No text for this document.'}</pre>
+      </>) : !e ? <div className="empty">Loading the entry…</div> : e.error ? <p className="err" style={{ margin: 22 }}>{e.error}</p> : (
+        <div style={{ padding: '14px 22px 22px', overflow: 'auto' }}>
+          <div className="table-wrap"><table>
+            <thead><tr><th>Line</th><th>Date</th><th>Account</th><th>Debit</th><th>Credit</th><th>Memo</th><th>Prepared</th><th>Approved</th></tr></thead>
+            <tbody>{e.lines.map((l) => (
+              <tr key={l.line}><td>{l.line}</td><td className="mono">{l.posting_date}</td><td>{l.account}</td><td>{l.debit ? money(+l.debit) : ''}</td>
+                <td>{l.credit ? money(+l.credit) : ''}</td><td>{l.memo}</td><td>{l.preparer}</td><td>{l.approver}</td></tr>))}</tbody>
+          </table></div>
+          <h3 style={{ fontSize: 15, margin: '18px 0 8px' }}>Documents received for this entry</h3>
+          {!e.requested && <p className="muted" style={{ margin: 0 }}>Not requested: no units spent on this entry.</p>}
+          {e.documents.map((d) => <button key={d.id} className="doc-btn" onClick={() => open(d)}><Icon name="doc" size={14} /> {d.filename}</button>)}
+        </div>
+      )}
+    </Modal>
   )
 }
 

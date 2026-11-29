@@ -3,7 +3,7 @@
 Fraud-investigation tooling for the **Cortea "Audit Clue" track** (Big Berlin Hack 2026).
 Finds the people behind the fraud, proves it with cited documents, and spends as few metered PBC units as possible.
 
-- **[RULES.md](RULES.md)** — the rule catalog (company-agnostic, validated on practice: 5 accusations filed, 5 correct)
+- **[RULES.md](RULES.md)** — the rule catalog (company-agnostic; practice: all 6 culprits found, case closed)
 - **[PLAYBOOK.md](PLAYBOOK.md)** — the final-day runbook and unit plan
 - This README — setup, secrets, ClickHouse, and exactly what to run tomorrow
 
@@ -12,6 +12,22 @@ Finds the people behind the fraud, proves it with cited documents, and spends as
 ```powershell
 python server.py          # -> open http://localhost:8765  (Overview, Plan, Cases, Accuse, Pipeline)
 ```
+
+**Sign-in.** With a reviewer configured, every page and API call needs a session: name + password, then a one-time
+code by SMS (Vonage Verify), then an httpOnly cookie for 12 hours. Add yourself once (asks for the password and stores
+only its scrypt hash in `.env`):
+
+```powershell
+python server.py --add-reviewer "Your Name" +4915112345678
+```
+
+Set `VONAGE_ENABLED=false` in `.env` for a password-only demo. With no reviewer configured the header shows
+*Sign-in off*. Login and code attempts are rate-limited, POSTs need the UI's own header (CSRF guard), and every
+response carries security headers (CSP, no framing, no sniffing).
+
+**Demo path (conclusion back to source):** Overview → strongest case → Cases (one-line summary, the full reasoning and
+each rule's finding) → click a ledger entry → its ledger lines and every document we received for it → open a
+document. The Accuse tab files (SMS code on the final) and withdraws.
 
 The built app is committed in `ui/dist`, so no Node is needed to run it. To change the UI: `cd ui`, then
 `aikido-npm install` (or `npm install`), `npm run dev` for live reload on http://localhost:5173 (with `python server.py`
@@ -29,24 +45,28 @@ flowchart LR
     PBC --> OCR[ocr.py: Gemini Flash-Lite<br/>reads scans once]
     TXT --> RU[rules.py<br/>RED / AMBER / GREEN]
     OCR --> RU
+    RU --> FU[followups.py<br/>round 2: payslips of people<br/>whose own act shows]
+    FU --> PBC
     RU --> CF[ocr.py --confirm<br/>2nd read only for scans<br/>a RED depends on]
-    CF --> RV[review.py: Gemini veto<br/>innocent explanation?]
-    RV --> UI[app.py auditor UI<br/>Tavily: standard behind each rule]
+    CF --> RV[review.py: Gemini Pro veto<br/>two reads on the final]
+    RV --> UI[server.py auditor UI<br/>sign-in: password + SMS<br/>Tavily: standard behind each rule]
     UI --> AC[accuse.py<br/>Vonage 2FA, then file]
 ```
 
 | Partner | Where it sits in the core path |
 |---|---|
 | **ClickHouse** | the ledger (1M lines), records and full-text document index; every free screen is SQL on ClickHouse |
-| **Gemini** | reads scanned receipts/PDFs (cheapest model first, second opinion only when a verdict depends on it), vetoes cases with an innocent explanation, writes the reasoning; every call's tokens and cost are logged |
-| **Vonage** | Verify code to the lead auditor's phone before a final accusation is filed |
+| **Gemini** | Flash-Lite reads scanned receipts (a second model re-reads only scans a verdict depends on); Pro reviews every RED case for an innocent explanation (two independent Pro reads must agree on the final, a hold wins) and writes the reasoning and a one-line summary; every call's tokens and cost are logged per case |
+| **Vonage** | Verify SMS code at sign-in, and again to the lead auditor's phone before a final accusation is filed |
 | **Tavily** | looks up the audit standard behind each rule (ISA 240/501/550/560, GoBD, ISO 27001) for the UI; never a verdict input |
 | **Aikido** | dependencies installed through Aikido Safe Chain (malware check); repo scanned in the Aikido dashboard |
 
-Economics measured on practice: the first-pass plan reaches **5/5** confirmed culprits for **55 units**; the rule
-engine marks exactly those 5 RED; Gemini review makes all 5 accuse-ready on the cheap model and clears the strongest
-look-alike (an executive's related supplier) on its own reading; Flash-Lite matched **89/89** scans at **$0.00015** each.
-Model calls cost **$0.40** for the whole practice run (`runlog.jsonl`, Overview tab).
+**Numbers.** *Practice* (Cortea answers each accusation): a fresh run of today's pipeline (plan + round-2 follow-ups)
+spends **66 units** and accuses **6 of 6** culprits with **0 wrong**; Flash-Lite read 89 of 89 practice scans exactly.
+*Final* (no verdicts until after the event): **15 accuse-ready cases**, each resting on a RED money-trail rule and on
+documents our team token received; **144 metered units** in total (about 9.6 per case). The model log
+(`data/final/runlog.jsonl`, Pipeline and Cases tabs) shows tokens and dollars per case. Code reads every HTML, CSV and
+text-PDF document for free; models read only scans and judge cases.
 
 ---
 
@@ -117,7 +137,7 @@ SELECT preparer, source, count() FROM final.ledger WHERE preparer_id != '' AND p
 SELECT filename, substring(text, 1, 300) FROM final.docs WHERE text ILIKE '%bank details%' LIMIT 20;
 ```
 
-## 4. Tomorrow — the final (Sun 09:00–14:00)
+## 4. The final (Sun 09:00–14:00)
 
 **Roles (important for units):**
 - **PBC operator (one laptop only):** the only person who runs `scripts/pbc.py final …`. The cache lives in
@@ -128,7 +148,7 @@ SELECT filename, substring(text, 1, 300) FROM final.docs WHERE text ILIKE '%bank
 
 **Already done Saturday night (free, 0 units):** the final dataset was released early as a free download. It is
 loaded into ClickHouse (`final` database, 1,077,766 lines, balanced), its records are in `data/final/records/`,
-and the screens have run: `data/final/screens.md` and **`data/final/plan.csv`** (93 entries to request, ranked).
+and the screens have run: `data/final/screens.md` and **`data/final/plan.csv`** (124 entries to request, ranked by priority).
 To redo it from scratch (e.g. a teammate's fresh clone):
 
 ```powershell
@@ -144,13 +164,16 @@ cd scripts; python screens.py final; cd ..   # schema self-check + free screens 
 **09:00 onwards — spend units in the order of PLAYBOOK.md §2 (operator):**
 
 ```powershell
-python scripts/pbc.py final --plan 1                             # the 42 priority-1 entries of plan.csv (cached, 1 ID per request)
-python scripts/pbc.py final GJ-2025-0001234                      # single follow-ups (e.g. the payslip of the person an AMBER names)
+python scripts/pbc.py final --plan 4                             # all 124 plan entries (or --plan 1, 2, 3 for higher priorities first)
+python scripts/rules.py final                                    # first pass of the rules over what arrived
+python scripts/followups.py final --file fu.txt                  # round 2: payslips of people whose own act shows; credited invoices of reversed-sales reps
+python scripts/pbc.py final --file fu.txt --only-these           # request them (repeat rules + followups until it lists 0)
 python scripts/ocr.py final                                      # scanned documents: one cheap Gemini read each (0 units)
 python scripts/rules.py final                                    # RED / AMBER / GREEN per person -> also data/final/findings.json
 python scripts/ocr.py final --confirm                            # second opinion only for scans behind a RED
-python scripts/review.py final                                   # Gemini veto + accusation drafts in data/final/accusations/
-python server.py                                                 # the auditor UI -> http://localhost:8765 (React; Streamlit fallback: app.py)
+python scripts/review.py final                                   # Gemini Pro veto + accusation drafts in data/final/accusations/
+python scripts/review.py final --summaries                       # one-line summaries for reviews that lack one (verdicts untouched)
+python server.py                                                 # the auditor UI -> http://localhost:8765 (sign-in, file, withdraw)
 python scripts/links.py final                                    # employee <-> supplier/payee links (addresses, households, accounts)
 python scripts/actions.py final                                  # change-log actions vs access rights
 python scripts/show.py final GJ-2025-0001234 -k purchase_order,goods_receipt   # read an entry's documents
@@ -170,7 +193,7 @@ Useful flags for `pbc.py`: `--only kind1,kind2` (download only those document ki
 3. `python scripts/accuse.py final data/final/accusations/<name>.json --confirm-final`
    (checks every document was received by us and the field limits before sending; logs to `data/final/accusations.jsonl`).
 4. Cite **only** the scheme's own entries. Anything still AMBER at 13:30 is **not** filed.
-5. Withdraw a final accusation you stop believing: `DELETE /api/final/accuse/{accusation_id}` (before 14:00).
+5. Withdraw a final accusation you stop believing, before 14:00: Accuse tab → *Withdraw accusation* (logged in `accusations.jsonl`).
 
 **Never do:** request the payment entry of an invoice (the invoice entry already includes the payment), request
 the same entry twice, accuse on a pattern alone (thresholds, volume, self-approval, timing, a shared surname).
@@ -184,9 +207,11 @@ the same entry twice, accuse on a pattern alone (thresholds, volume, self-approv
 | `scripts/screens.py <ds>` | free ledger screens + schema self-check → `screens.md` + ranked `plan.csv` (+ recall check on practice) | 0 |
 | `scripts/pbc.py <ds> IDs… / --plan N` | request documents (cache, idempotency key, 1 ID/request), download, extract text, index | **1 per new ID** |
 | `scripts/ocr.py <ds> [--confirm] [--eval model]` | scans read once by the cheapest model; `--confirm` = second opinion for scans behind a RED → `data/<ds>/ocr/` | 0 |
-| `scripts/review.py <ds> [--person] [--all-amber]` | Gemini veto on RED cases (innocent explanation?), case value, accusation drafts | 0 |
+| `scripts/followups.py <ds> [--file f]` | round 2: one payslip per person whose own act shows on a lead; credited invoices of reps whose bonus rests on reversed sales | 0 (lists entries) |
+| `scripts/payslip.py <ds> "Name"` | latest payslip entry of a person (their personnel file comes with it) | 0 |
+| `scripts/review.py <ds> [--person] [--all-amber] [--summaries]` | Gemini Pro veto on RED cases (innocent explanation?), case value, one-line summary, accusation drafts | 0 |
 | `scripts/llm.py` / `twofa.py` / `standards.py` | Gemini routing + run log / Vonage Verify / Tavily standards lookup | 0 |
-| `server.py` + `ui/` | auditor UI (React + Framer Motion): `python server.py` → http://localhost:8765; self-check `python server.py --selftest` | 0 (requests only on click) |
+| `server.py` + `ui/` | auditor UI (React + Framer Motion) with sign-in: `python server.py` → http://localhost:8765; `--add-reviewer "Name"`; self-check `--selftest` | 0 (requests only on click) |
 | `app.py` | fallback UI: `python -m streamlit run app.py --server.address localhost` | 0 (requests only on click) |
 | `scripts/rules.py <ds> [--person "Name"]` | rule engine over cached documents | 0 |
 | `scripts/links.py <ds>` | links between employees and outside parties | 0 |
@@ -205,12 +230,12 @@ PaperTrail/
 ├── data/
 │   └── practice/
 │       ├── ledger.csv, records/  # practice data (committed)
-│       ├── accusations/*.json    # the 5 correct practice accusations (examples)
+│       ├── accusations/*.json    # practice accusation drafts (examples)
 │       ├── screens.md, plan.csv  # practice screen output + request plan
 │       └── pbc/ docs/ docs_text/ ocr/ findings.json   # PBC cache + derived text (git-ignored, local only)
 │   └── final/
 │       ├── records/              # final company records (committed; free download)
-│       ├── screens.md, plan.csv  # Saturday-night screens and the ranked request plan (93 entries)
+│       ├── screens.md, plan.csv  # free screens and the ranked request plan (124 entries)
 │       └── ledger.csv.gz         # 26 MB free download (git-ignored; ClickHouse has it)
 ├── teamtoken.txt                 # git-ignored — you create it
 └── .env                          # git-ignored — you create it
